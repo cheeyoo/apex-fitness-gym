@@ -105,6 +105,7 @@ export function RegisterPage() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [registrationEmailMessage, setRegistrationEmailMessage] = useState("");
   const navigate = useNavigate();
   const change = (key) => (e) =>
     setForm((x) => ({ ...x, [key]: e.target.value }));
@@ -123,13 +124,20 @@ export function RegisterPage() {
       );
     setBusy(true);
     try {
-      await register({
+      const result = await register({
         full_name: form.full_name,
         username: form.username.trim() || undefined,
         email: form.email,
         phone: form.phone,
         password: form.password,
       });
+      if (result.registration_email_sent === false) {
+        setRegistrationEmailMessage(
+          result.registration_email_message ||
+            "Your account was created, but we could not send the confirmation email. Please contact Apex Fitness Gym for help.",
+        );
+        return;
+      }
       const from = location.state?.from;
       navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
     } catch (err) {
@@ -149,7 +157,21 @@ export function RegisterPage() {
         <h2>APEX FITNESS GYM</h2>
         <p>BECOME AN APEX</p>
       </div>
-      <form className="auth-form" onSubmit={submit}>
+      {registrationEmailMessage ? (
+        <section className="auth-form" aria-labelledby="registration-result-title">
+          <h1 id="registration-result-title">ACCOUNT CREATED.</h1>
+          <p role="alert" className="form-error">{registrationEmailMessage}</p>
+          <p className="muted">
+            You are signed in and can continue using your account.
+          </p>
+          <Link className="btn-primary" to="/">
+            Continue to Apex
+          </Link>
+          <Link className="btn-outline" to="/contact">
+            Contact Us
+          </Link>
+        </section>
+      ) : <form className="auth-form" onSubmit={submit}>
         <h1>CREATE YOUR ACCOUNT.</h1>
         <p className="muted">Your journey to the top starts here.</p>
         <label className="field">
@@ -241,7 +263,7 @@ export function RegisterPage() {
             Sign In
           </Link>
         </p>
-      </form>
+      </form>}
     </main>
   );
 }

@@ -58,7 +58,9 @@ QR_SIGNING_SECRET=
   `RESEND_FROM_EMAIL`. Set `APEX_CONTACT_EMAIL` to the inbox for contact
   messages and coach applications. Contact messages also receive an
   acknowledgement; coach applications arrive with any uploaded documents
-  attached.
+  attached. New registrations receive an account-ready confirmation email and
+  can sign in immediately. If delivery fails, the account is still created and
+  the registration page explains that the email could not be sent.
 - Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey)
   and set `GEMINI_API_KEY` in the private backend `.env`. The key is used only
   by the backend FAQ-chat route; never put it in frontend code or commit it.

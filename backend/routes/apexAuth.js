@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const atlasStore = require("../utils/atlasStore");
 const requireAuth = require("../middleware/auth");
+const emailService = require("../utils/email");
 const {
   clearRefreshCookie,
   createSession,
@@ -130,8 +131,35 @@ router.post("/register", requireTrustedOrigin, async (req, res) => {
       );
     });
 
+    let registrationEmailSent = true;
+    let registrationEmailMessage;
+    try {
+      const safeName = emailService.escapeHtml(fullName);
+      const safeEmail = emailService.escapeHtml(email);
+      await emailService.sendEmail({
+        to: email,
+        subject: "Your Apex Fitness Gym account is ready",
+        text: `Hi ${fullName},\n\nThanks for registering with Apex Fitness Gym. Your account has been created and is ready to use.\n\nAccount email: ${email}\n\nWelcome,\nApex Fitness Gym`,
+        html: `<p>Hi ${safeName},</p><p>Thanks for registering with Apex Fitness Gym. Your account has been created and is ready to use.</p><p>Account email: <strong>${safeEmail}</strong></p><p>Welcome,<br />Apex Fitness Gym</p>`,
+        replyTo: process.env.APEX_CONTACT_EMAIL || undefined,
+        idempotencyKey: `apex-registration-${result.user.id}`,
+      });
+    } catch (error) {
+      registrationEmailSent = false;
+      registrationEmailMessage =
+        "Your account was created and you are signed in, but we could not send the confirmation email. Please contact Apex Fitness Gym for help.";
+      console.error("registration confirmation email", error.message);
+    }
+
     setRefreshCookie(res, result);
-    return res.status(201).json({ token: result.token, user: result.user });
+    return res.status(201).json({
+      token: result.token,
+      user: result.user,
+      registration_email_sent: registrationEmailSent,
+      ...(registrationEmailMessage
+        ? { registration_email_message: registrationEmailMessage }
+        : {}),
+    });
   } catch (error) {
     return authFailure(res, error, "Could not create account.");
   }

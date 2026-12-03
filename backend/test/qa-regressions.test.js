@@ -6,6 +6,7 @@ const atlas = require("../utils/atlasStore");
 const mongo = require("../config/mongo");
 const maya = require("../utils/maya");
 const checkout = require("../utils/checkouts");
+const emailService = require("../utils/email");
 const { digest, LOCKOUT_MS } = require("../utils/authSessions");
 const { createMemoryAtlas } = require("../test-support/atlasMemory");
 const { createApp } = require("../app");
@@ -82,6 +83,60 @@ test("registration rejects non-string credentials and bcrypt-truncated passwords
     assert.equal(result.status, 400, JSON.stringify(changes));
   }
   assert.equal(state.users.length, 2);
+});
+
+test("registration sends an escaped account confirmation email", async t => {
+  const { request, state } = await fixture(t);
+  let sentEmail;
+  t.mock.method(emailService, "sendEmail", async message => {
+    sentEmail = message;
+    return { id: "qa-confirmation-email" };
+  });
+  const result = await request("/auth/register", {
+    method: "POST",
+    body: {
+      full_name: "New <Member>",
+      email: "new@example.test",
+      phone: "09123456789",
+      password: "valid-password",
+    },
+  });
+
+  assert.equal(result.status, 201);
+  assert.equal(result.body.registration_email_sent, true);
+  assert.equal(result.body.user.email, "new@example.test");
+  assert.equal(result.body.user.password_hash, undefined);
+  assert.match(result.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(sentEmail.to, "new@example.test");
+  assert.equal(sentEmail.subject, "Your Apex Fitness Gym account is ready");
+  assert.match(sentEmail.html, /New &lt;Member&gt;/);
+  assert.doesNotMatch(sentEmail.html, /New <Member>/);
+  assert.equal(sentEmail.idempotencyKey, `apex-registration-${result.body.user.id}`);
+  assert.equal(state.users.length, 3);
+});
+
+test("registration remains usable and reports confirmation email delivery failures", async t => {
+  const { request, state } = await fixture(t);
+  t.mock.method(emailService, "sendEmail", async () => {
+    throw new Error("Resend unavailable");
+  });
+  t.mock.method(console, "error", () => {});
+  const result = await request("/auth/register", {
+    method: "POST",
+    body: {
+      full_name: "New Member",
+      email: "new@example.test",
+      phone: "09123456789",
+      password: "valid-password",
+    },
+  });
+
+  assert.equal(result.status, 201);
+  assert.equal(result.body.registration_email_sent, false);
+  assert.match(result.body.registration_email_message, /could not send the confirmation email/);
+  assert.equal(result.body.user.email, "new@example.test");
+  assert.match(result.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(state.users.length, 3);
 });
 
 test("expired login lockouts give the account a fresh attempt window", async t => {
