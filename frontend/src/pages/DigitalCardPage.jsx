@@ -11,7 +11,9 @@ import PublicDataState from "../components/PublicDataState";
 import { useAuth } from "../context/useAuth";
 import { useMember } from "../services/useMember";
 import { money, readableDate } from "../data/figmaContent";
+import { formatMembershipCardId } from "../data/membership";
 import api from "../services/api";
+import "./DigitalCardPage.css";
 
 export default function DigitalCardPage() {
   const [flipped, setFlipped] = useState(false);
@@ -21,31 +23,46 @@ export default function DigitalCardPage() {
   const { data, loading, error, reload } = useMember("/member/membership");
   const membership = data?.membership || data?.current || null;
   const active = membership?.status === "active";
+  const memberName =
+    typeof user?.full_name === "string" && user.full_name.trim()
+      ? user.full_name.trim()
+      : "MEMBER NAME UNAVAILABLE";
+  const memberId = formatMembershipCardId(membership?.id ?? membership?._id);
 
   useEffect(() => {
     if (!active) return undefined;
     let disposed = false;
     async function refreshQr() {
       try {
-        const { data } = await api.get("/member/attendance/qr");
+        const { data: response } = await api.get("/member/attendance/qr");
+        if (typeof response?.token !== "string" || !response.token.trim()) {
+          throw new Error("The server did not return a valid check-in QR code.");
+        }
         if (!disposed) {
-          setQr(data.token);
+          setQr(response.token.trim());
           setQrError("");
         }
       } catch (error) {
         if (!disposed) {
           setQr("");
           setQrError(
-            error.response?.data?.message || "Unable to issue your check-in QR code.",
+            error.response?.data?.message ||
+              error.message ||
+              "Unable to issue your check-in QR code.",
           );
         }
       }
     }
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshQr();
+    };
     void refreshQr();
     const timer = window.setInterval(() => void refreshQr(), 90 * 1000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       disposed = true;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [active, membership?.id]);
 
@@ -90,50 +107,49 @@ export default function DigitalCardPage() {
               type="button"
               className={`membership-card-flipper ${flipped ? "is-flipped" : ""}`}
               onClick={() => setFlipped((value) => !value)}
-              aria-label={flipped ? "View front of card" : "View back of card"}
+              aria-label={
+                flipped
+                  ? "View front of membership card"
+                  : "View back of membership card with check-in QR code"
+              }
             >
               <div className="membership-card-inner">
                 <div className="membership-card-face membership-card-front">
-                  <div className="card-brand">
-                    <b>APEX</b>
-                    <small>FITNESS GYM</small>
-                  </div>
-                  <span className="card-active">ACTIVE</span>
                   <div className="card-person">
-                    <small>MEMBER NAME</small>
-                    <h3>{user?.full_name}</h3>
-                    <small>MEMBERSHIP TYPE</small>
-                    <p>{membership.plan_name}</p>
-                    <small>MEMBER ID</small>
-                    <p>{`APX-${String(membership.id).padStart(6, "0")}`}</p>
+                    <div className="card-field">
+                      <small>MEMBER NAME</small>
+                      <h3>{memberName}</h3>
+                    </div>
+                    <div className="card-field card-field--id">
+                      <small>MEMBERSHIP ID</small>
+                      <p>{memberId}</p>
+                    </div>
                   </div>
-                  <div className="card-footer">Valid for your active membership only.</div>
                 </div>
                 <div className="membership-card-face membership-card-back">
-                  <div className="card-brand">
-                    <b>APEX</b>
-                    <small>FITNESS GYM</small>
+                  <div className="card-qr-panel">
+                    <div className="qr-unavailable">
+                      {qr ? (
+                        <QRCodeSVG
+                          value={qr}
+                          size={180}
+                          bgColor="#ffffff"
+                          fgColor="#121316"
+                          level="M"
+                          className="card-qr-code"
+                          title="Temporary membership check-in QR code"
+                        />
+                      ) : (
+                        <div role="status" aria-live="polite">
+                          <strong>CHECK-IN QR UNAVAILABLE</strong>
+                          <small>
+                            {qrError || "Preparing a secure check-in code…"}
+                          </small>
+                        </div>
+                      )}
+                    </div>
+                    <span className="card-qr-caption">SCAN TO CHECK IN</span>
                   </div>
-                  <span>BACK</span>
-                  <div className="qr-unavailable">
-                    {qr ? (
-                      <QRCodeSVG
-                        value={qr}
-                        size={150}
-                        bgColor="#ffffff"
-                        fgColor="#121316"
-                        level="M"
-                        title="Temporary membership check-in QR code"
-                      />
-                    ) : (
-                      <>
-                        <strong>CHECK-IN QR UNAVAILABLE</strong>
-                        <small>{qrError || "Preparing a secure check-in code…"}</small>
-                      </>
-                    )}
-                  </div>
-                  <p>Present this temporary code to staff at reception.</p>
-                  <small>For the named member only. Keep your membership details private.</small>
                 </div>
               </div>
             </button>

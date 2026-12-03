@@ -1,0 +1,176 @@
+.card-showcase .membership-card-flipper {
+  width: min(100%, 760px);
+  height: auto;
+  aspect-ratio: 1000 / 550;
+  border-radius: 20px;
+}
+
+.card-showcase .membership-card-face {
+  display: block;
+  padding: 0;
+  border-radius: 20px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.card-showcase .membership-card-front {
+  background-image: url("/images/apex-membership-card-front.png");
+}
+
+.card-showcase .membership-card-front::before,
+.card-showcase .membership-card-back::before {
+  content: none;
+}
+
+.card-showcase .membership-card-front::after {
+  position: absolute;
+  z-index: 0;
+  right: 39%;
+  bottom: 0;
+  left: 0;
+  height: 54%;
+  background: linear-gradient(
+    90deg,
+    #141116,
+    #420f14 78%,
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.card-showcase .card-person {
+  position: absolute;
+  z-index: 1;
+  top: 57%;
+  left: 3.6%;
+  width: 58%;
+  margin: 0;
+}
+
+.card-showcase .card-person small {
+  display: block;
+  color: #d3c7c9;
+  font-size: clamp(9px, 1.4vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.card-showcase .card-person h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.2vw, 38px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.card-showcase .card-field--id {
+  margin-top: clamp(18px, 4vw, 40px);
+}
+
+.card-showcase .card-person p {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 3.8vw, 34px);
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.card-showcase .membership-card-back {
+  background-image: url("/images/apex-membership-card-back.png");
+}
+
+.card-showcase .card-qr-panel {
+  position: absolute;
+  top: 50%;
+  left: 4%;
+  display: flex;
+  width: clamp(112px, 23%, 190px);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.card-showcase .qr-unavailable {
+  display: flex;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff;
+  color: #282b30;
+}
+
+.card-showcase .qr-unavailable > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.card-showcase .qr-unavailable > div small {
+  max-width: 150px;
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card-showcase .card-qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-showcase .card-qr-caption {
+  color: #fff;
+  font-size: clamp(8px, 1.1vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-shadow: 0 1px 5px #111;
+}
+
+.card-showcase .membership-card-flipper:focus-visible {
+  outline: 2px solid #d62d30;
+  outline-offset: 5px;
+}
+
+@media (max-width: 600px) {
+  .card-showcase .membership-card-face {
+    border-radius: 14px;
+  }
+
+  .card-showcase .card-person {
+    top: 56%;
+    width: 65%;
+  }
+
+  .card-showcase .card-field--id {
+    margin-top: 8px;
+  }
+
+  .card-showcase .card-qr-panel {
+    left: 3%;
+    width: clamp(100px, 26%, 150px);
+    gap: 4px;
+  }
+
+  .card-showcase .card-qr-caption {
+    display: none;
+  }
+
+  .card-showcase .qr-unavailable {
+    padding: 7px;
+    border-radius: 8px;
+  }
+}
