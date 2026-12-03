@@ -7,6 +7,7 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "qa:serve": "node test-support/qa-server.js",
+    "qa:atlas": "node scripts/qa-atlas.js",
     "test": "node --test",
     "migrate": "node scripts/migrate.js",
     "migrate:coach-applications": "node scripts/migrate-coach-applications.js",
