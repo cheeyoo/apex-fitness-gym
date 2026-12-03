@@ -115,9 +115,26 @@ async function sendVerificationEmail(user, token) {
   await emailService.sendEmail({
     to: user.email,
     subject: "Verify your Apex Fitness Gym email",
-    text: `Hi ${user.full_name},\n\nVerify your email address to activate your Apex Fitness Gym account:\n${url}\n\nThis link expires in 24 hours.\n\nApex Fitness Gym`,
-    html: `<p>Hi ${safeName},</p><p>Verify your email address to activate your Apex Fitness Gym account.</p><p><a href="${safeUrl}">Verify your email</a></p><p>This link expires in 24 hours.</p><p>Apex Fitness Gym</p>`,
-    replyTo: process.env.APEX_CONTACT_EMAIL || undefined,
+    text: `Hi ${user.full_name},\n\nYou requested an Apex Fitness Gym account. Verify your email address using this link:\n\n${url}\n\nIf the link cannot be tapped, copy the entire URL into Safari or Chrome. This link expires in 24 hours.\n\nIf you did not create this account, you can ignore this email.\n\nApex Fitness Gym`,
+    html: `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:20px 12px;background:#f5f5f5;color:#202124;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;">
+    <tr><td style="padding:24px;font-size:16px;line-height:1.6;">
+      <p style="margin:0 0 20px;font-weight:bold;">APEX FITNESS GYM</p>
+      <p>Hi ${safeName},</p>
+      <p>You requested an Apex Fitness Gym account. Confirm your email address to finish setting it up.</p>
+      <p style="margin:24px 0;">
+        <a href="${safeUrl}" target="_blank" style="display:inline-block;background:#ab1f24;border:1px solid #ab1f24;border-radius:8px;padding:14px 20px;color:#ffffff;font-size:16px;font-weight:bold;line-height:1.5;text-align:center;text-decoration:none;">Verify email address</a>
+      </p>
+      <p>This link expires in 24 hours.</p>
+      <p style="font-size:14px;">If the button does not open, copy the entire link below into Safari or Chrome:</p>
+      <p style="font-size:13px;word-break:break-all;overflow-wrap:anywhere;"><a href="${safeUrl}" target="_blank" style="color:#9c1c21;text-decoration:underline;word-break:break-all;">${safeUrl}</a></p>
+      <p style="font-size:14px;color:#5f6368;">If you did not create this account, you can ignore this email.</p>
+    </td></tr>
+  </table>
+</body></html>`,
+    // Use the authenticated sender for replies, not the general contact inbox.
     idempotencyKey: `apex-email-verification-${user.id}-${digest(token)}`,
   });
 }

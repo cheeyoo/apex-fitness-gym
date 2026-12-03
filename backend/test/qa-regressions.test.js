@@ -116,6 +116,15 @@ test("registration requires email verification before creating a session", async
   const tokenMatch = sentEmail.text.match(/\/verify-email#token=([A-Za-z0-9_-]+)/);
   assert.ok(tokenMatch);
   const token = tokenMatch[1];
+  const emailLinks = [...sentEmail.html.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1]));
+  assert.equal(emailLinks.length, 2);
+  for (const link of emailLinks) {
+    assert.equal(link.protocol, "https:");
+    assert.equal(link.pathname, "/verify-email");
+    assert.equal(new URLSearchParams(link.hash.slice(1)).get("token"), token);
+  }
+  assert.match(sentEmail.html, /copy the entire link/i);
+  assert.equal(sentEmail.replyTo, undefined);
   assert.equal(state.users[2].email_verified, false);
   assert.equal(state.apex_auth_sessions.length, 2);
 

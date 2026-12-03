@@ -70,7 +70,7 @@ async function sendEmail({
   const transport = nodemailer.createTransport(options);
   try {
     return await transport.sendMail({
-      from,
+      from: from.includes("<") ? from : { name: "Apex Fitness Gym", address: from },
       to,
       subject,
       html,
