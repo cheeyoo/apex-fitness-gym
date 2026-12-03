@@ -4,6 +4,8 @@ Run `npm run migrate` once before starting the updated API. It creates the two p
 
 The local `.env` currently enables `PAYMENT_DEMO_MODE=true`, as requested for this demo website. The checkout explicitly asks the signed-in customer to simulate payment. It never opens a real wallet or collects financial credentials. Demo orders and memberships carry `payment_mode: "demo"`, and the API refuses simulated payment completion whenever `NODE_ENV=production`.
 
+When provider checkout is unavailable, the public checkout UI offers a clearly labeled client-side payment demonstration. Confirming it does not call the payment API or create/update memberships, orders, inventory, or payment records. It is not a Maya or GCash transaction.
+
 ## Flow
 
 - Creating a membership saves an unpaid request. Student plans require a JPG, PNG, or PDF student ID/COR/COE/proof (up to 5 MiB). Uploads are validated by MIME type, base64 format, size, and file signature, and stored in the database, never a public uploads directory. This demo requires submission, with no separate staff review.

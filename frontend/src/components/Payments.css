@@ -33,6 +33,39 @@
   font-size: 12px;
   line-height: 1.4;
 }
+.demo-payment-box {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #6b3b3d;
+  border-radius: 12px;
+  background: #21191a;
+}
+.demo-payment-warning,
+.demo-payment-success {
+  margin: 0 0 14px;
+  color: #ffb6b8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.demo-payment-box .choice-card strong {
+  font-size: 17px;
+}
+.demo-payment-confirm {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #ab1f24;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-payment-confirm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.demo-payment-success {
+  margin: 14px 0 0;
+}
 .student-review-list {
   display: grid;
   gap: 24px;
