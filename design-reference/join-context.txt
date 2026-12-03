@@ -1,0 +1,588 @@
+const imgUserFill = "https://www.figma.com/api/mcp/asset/0475eef4-ec92-4a9b-9b0e-a62202c339c4.svg";
+const imgChatGptImageNov42026031453Pm21 = "https://www.figma.com/api/mcp/asset/0e669008-a9ea-4695-bb41-e0842c07db7c.png";
+const imgCheck = "https://www.figma.com/api/mcp/asset/0317e3b3-61e8-4a2a-9edc-a3d78e1f97de.svg";
+const imgEye = "https://www.figma.com/api/mcp/asset/2a53382e-84fa-4271-be3a-1372957e6154.svg";
+const imgUser = "https://www.figma.com/api/mcp/asset/29a115fc-1c83-4739-af27-fbbd493a2f39.svg";
+const imgDumbbell = "https://www.figma.com/api/mcp/asset/fbc410c8-5243-48b2-80e3-9ec2c764bb32.svg";
+const imgCheck1 = "https://www.figma.com/api/mcp/asset/62269006-e8ee-41dd-a5ab-df3ac8884634.svg";
+
+function UserFill({ className }: { className?: string }) {
+  return (
+    <div className={className || "relative size-[24px]"} data-node-id="9:43" data-name="User_fill">
+      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUserFill} />
+    </div>
+  );
+}
+
+export default function Component04JoinMembershipRegistration() {
+  return (
+    <div className="bg-[var(--apex-background-base,#121316)] relative size-full" data-node-id="2:30" data-name="04 · Join / Membership Registration">
+      <div className="absolute bg-[var(--apex-background-base,#121316)] h-[1689px] left-0 overflow-clip top-0 w-[1440px]" data-node-id="45:817" data-name="Membership Plans Background">
+        <div className="absolute h-[102px] left-[288px] overflow-clip top-0 w-[864px]" data-node-id="45:818" data-name="Navbar">
+          <div className="absolute content-stretch flex gap-[28px] h-[102px] items-center justify-center left-0 top-0 w-[864px]" data-node-id="45:819" data-name="nav-row">
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:820" data-name="nav-item-home">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-text-primary,white)] text-center text-shadow-[0px_4px_4px_rgba(0,0,0,0.25)] w-[66px]" data-node-id="45:821">
+                <p className="leading-[normal]">Home</p>
+              </div>
+              <div className="bg-[rgba(0,0,0,0)] h-[3px] relative rounded-[2px] shrink-0 w-[66px]" data-node-id="45:822" data-name="underline" />
+            </div>
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:823" data-name="nav-item-about-us">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-text-primary,white)] text-center w-[107px]" data-node-id="45:824">
+                <p className="leading-[normal]">About Us</p>
+              </div>
+              <div className="bg-[rgba(0,0,0,0)] h-[3px] relative rounded-[2px] shrink-0 w-[107px]" data-node-id="45:825" data-name="underline" />
+            </div>
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:826" data-name="nav-item-membership">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-brand-red-deep,#ab1f24)] text-center w-[142px]" data-node-id="45:827">
+                <p className="leading-[normal]">Membership</p>
+              </div>
+              <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] h-[3px] relative rounded-[2px] shrink-0 w-[142px]" data-node-id="45:828" data-name="active-underline" />
+            </div>
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:829" data-name="nav-item-coaches">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-text-primary,white)] text-center w-[101px]" data-node-id="45:830">
+                <p className="leading-[normal]">Coaches</p>
+              </div>
+              <div className="bg-[rgba(0,0,0,0)] h-[3px] relative rounded-[2px] shrink-0 w-[101px]" data-node-id="45:831" data-name="underline" />
+            </div>
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:832" data-name="nav-item-shop">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-text-primary,white)] text-center w-[58px]" data-node-id="45:833">
+                <p className="leading-[normal]">Shop</p>
+              </div>
+              <div className="bg-[rgba(0,0,0,0)] h-[3px] relative rounded-[2px] shrink-0 w-[58px]" data-node-id="45:834" data-name="underline" />
+            </div>
+            <div className="content-stretch flex flex-col gap-[8px] items-center justify-center overflow-clip relative shrink-0" data-node-id="45:835" data-name="nav-item-contact-us">
+              <div className="[word-break:break-word] flex flex-col font-['Barlow_Condensed:SemiBold'] h-[31px] justify-center leading-[0] not-italic relative shrink-0 text-[20px] text-[color:var(--apex-text-primary,white)] text-center w-[127px]" data-node-id="45:836">
+                <p className="leading-[normal]">Contact Us</p>
+              </div>
+              <div className="bg-[rgba(0,0,0,0)] h-[3px] relative rounded-[2px] shrink-0 w-[127px]" data-node-id="45:837" data-name="underline" />
+            </div>
+          </div>
+        </div>
+        <div className="absolute contents left-[24px] top-[22px]" data-node-id="45:838" data-name="Logo">
+          <div className="absolute left-[24px] size-[60px] top-[22px]" data-node-id="45:839" data-name="ChatGPT Image Nov 4, 2026, 03_14_53 PM-2 1">
+            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgChatGptImageNov42026031453Pm21} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Barlow_Condensed:Bold'] h-[21px] leading-[0] left-[90px] not-italic text-[15px] text-white top-[42px] w-[113px]" data-node-id="45:840">
+            <span className="leading-[normal] text-[#d62d30]">APEX</span>
+            <span className="leading-[normal]">{` FITNESS GYM`}</span>
+          </p>
+        </div>
+        <div className="absolute contents left-[1275px] top-[27px]" data-node-id="45:841" data-name="Account Button">
+          <div className="absolute bg-[var(--apex-background-elevated,#1d2024)] h-[54px] left-[1275px] rounded-[14px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[27px] w-[144px]" data-node-id="45:842" data-name="Rectangle" />
+          <UserFill className="absolute left-[1292px] size-[24px] top-[43px]" />
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Inter:Bold'] font-bold justify-center leading-[0] left-[1369.5px] not-italic text-[15px] text-center text-white top-[54px] whitespace-nowrap" data-node-id="45:846">
+            <p className="leading-[normal]">Account</p>
+          </div>
+        </div>
+        <div className="absolute content-stretch flex flex-col gap-[56px] items-center left-0 pb-[96px] pt-[72px] px-[120px] top-[120px] w-[1440px]" data-node-id="45:847" data-name="Membership Content">
+          <div className="[word-break:break-word] content-stretch flex flex-col gap-[16px] items-center not-italic relative shrink-0 text-center w-full" data-node-id="45:848" data-name="Header">
+            <p className="font-['Inter:Semi_Bold'] font-semibold leading-[18px] min-w-full relative shrink-0 text-[12px] text-[color:var(--apex-brand-red-deep,#ab1f24)] tracking-[1px] w-[min-content]" data-node-id="45:849">
+              APEX MEMBERSHIPS
+            </p>
+            <p className="font-['Barlow_Condensed:Bold'] leading-[80px] min-w-full relative shrink-0 text-[76px] text-[color:var(--apex-text-primary,white)] w-[min-content]" data-node-id="45:850">
+              CHOOSE YOUR STRENGTH.
+            </p>
+            <p className="font-['Inter:Regular'] font-normal leading-[28px] relative shrink-0 text-[18px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[760px]" data-node-id="45:851">{`Find the right membership for your fitness journey. Whether you're just starting out or training consistently, there's a plan for you.`}</p>
+          </div>
+          <div className="bg-[var(--apex-background-elevated,#1d2024)] content-stretch flex gap-[12px] items-start p-[6px] relative rounded-[999px] shrink-0" data-node-id="45:852" data-name="Plan Selector">
+            <div className="content-stretch flex items-start px-[24px] py-[12px] relative rounded-[999px] shrink-0" data-node-id="45:853" data-name="Walk-in">
+              <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:854">
+                WALK-IN
+              </p>
+            </div>
+            <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex items-start px-[24px] py-[12px] relative rounded-[999px] shrink-0" data-node-id="45:855" data-name="Monthly Active">
+              <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:856">
+                MONTHLY
+              </p>
+            </div>
+            <div className="content-stretch flex items-start px-[24px] py-[12px] relative rounded-[999px] shrink-0" data-node-id="45:857" data-name="Long-term">
+              <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:858">
+                LONG-TERM
+              </p>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[24px] items-start relative shrink-0 w-full" data-node-id="45:859" data-name="Monthly Plans Section">
+            <div className="[word-break:break-word] content-stretch flex flex-col gap-[8px] items-start not-italic relative shrink-0 w-full" data-node-id="45:860" data-name="Section Header">
+              <p className="font-['Barlow_Condensed:SemiBold'] leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:861">
+                MONTHLY MEMBERSHIPS
+              </p>
+              <p className="font-['Inter:Regular'] font-normal leading-[24px] relative shrink-0 text-[16px] text-[color:var(--apex-text-muted,#9ba1a9)] w-full" data-node-id="45:862">
+                Flexible month-to-month plans for consistent training.
+              </p>
+            </div>
+            <div className="content-stretch flex gap-[24px] items-start relative shrink-0 w-full" data-node-id="45:863" data-name="Monthly Cards">
+              <div className="bg-[var(--apex-background-elevated,#1d2024)] content-stretch flex flex-col h-[520px] items-start justify-between p-[24px] relative rounded-[16px] shrink-0 w-[270px]" data-node-id="45:864" data-name="Student Monthly">
+                <div className="content-stretch flex flex-col gap-[20px] items-start relative shrink-0 w-full" data-node-id="45:865" data-name="Card Content">
+                  <div className="[word-break:break-word] content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:866" data-name="Header">
+                    <p className="font-['Barlow_Condensed:SemiBold'] leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:867">
+                      STUDENT MONTHLY
+                    </p>
+                    <p className="font-['Barlow_Condensed:SemiBold'] font-semibold leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)] w-full" data-node-id="45:868" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+                      ₱899 / month
+                    </p>
+                    <p className="font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] w-full" data-node-id="45:869">
+                      Affordable access for students with a valid ID.
+                    </p>
+                  </div>
+                  <div className="bg-[var(--apex-border-default,#3b4149)] h-px relative shrink-0 w-full" data-node-id="45:870" data-name="Rectangle" />
+                  <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:871" data-name="Features">
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:872" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:873" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:875">
+                        30-day gym access
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:876" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:877" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:879">
+                        Unlimited visits during operating hours
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:880" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:881" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:883">
+                        Access to available equipment
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:884" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:885" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:887">
+                        Digital membership card
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:888" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:889" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:891">
+                        Attendance tracking
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:892" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:893" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:895">
+                        Student ID required
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex h-[48px] items-center justify-center relative rounded-[12px] shrink-0 w-full" data-node-id="45:896" data-name="Button">
+                  <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:897">
+                    Choose Plan
+                  </p>
+                </div>
+              </div>
+              <div className="bg-[var(--apex-background-elevated,#1d2024)] content-stretch flex flex-col h-[520px] items-start justify-between p-[24px] relative rounded-[16px] shrink-0 w-[270px]" data-node-id="45:898" data-name="Basic Monthly">
+                <div className="content-stretch flex flex-col gap-[20px] items-start relative shrink-0 w-full" data-node-id="45:899" data-name="Card Content">
+                  <div className="[word-break:break-word] content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:900" data-name="Header">
+                    <p className="font-['Barlow_Condensed:SemiBold'] leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:901">
+                      BASIC MONTHLY
+                    </p>
+                    <p className="font-['Barlow_Condensed:SemiBold'] font-semibold leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)] w-full" data-node-id="45:902" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+                      ₱1,099 / month
+                    </p>
+                    <p className="font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] w-full" data-node-id="45:903">
+                      Core access for regular gym-goers.
+                    </p>
+                  </div>
+                  <div className="bg-[var(--apex-border-default,#3b4149)] h-px relative shrink-0 w-full" data-node-id="45:904" data-name="Rectangle" />
+                  <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:905" data-name="Features">
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:906" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:907" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:909">
+                        30-day gym access
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:910" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:911" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:913">
+                        Unlimited visits during operating hours
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:914" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:915" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:917">
+                        Access to available equipment
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:918" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:919" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:921">
+                        Digital membership card
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:922" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:923" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:925">
+                        Attendance history
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:926" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:927" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:929">
+                        Online membership renewal
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex h-[48px] items-center justify-center relative rounded-[12px] shrink-0 w-full" data-node-id="45:930" data-name="Button">
+                  <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:931">
+                    Choose Plan
+                  </p>
+                </div>
+              </div>
+              <div className="bg-[var(--apex-background-elevated,#1d2024)] content-stretch flex flex-col h-[520px] items-start justify-between p-[24px] relative rounded-[16px] shrink-0 w-[270px]" data-node-id="45:932" data-name="Plus Monthly">
+                <div className="content-stretch flex flex-col gap-[20px] items-start relative shrink-0 w-full" data-node-id="45:933" data-name="Card Content">
+                  <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:934" data-name="Header">
+                    <div className="content-stretch flex items-start px-[10px] py-[4px] relative shrink-0" data-node-id="45:935" data-name="Text Label / MOST POPULAR">
+                      <p className="[word-break:break-word] font-['Barlow_Condensed:Bold'] leading-[1.1] not-italic relative shrink-0 text-[16px] text-[color:var(--apex-brand-red,#d62d30)] tracking-[1px] whitespace-nowrap" data-node-id="45:936">
+                        MOST POPULAR
+                      </p>
+                    </div>
+                    <p className="[word-break:break-word] font-['Barlow_Condensed:SemiBold'] leading-[36px] min-w-full not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-[min-content]" data-node-id="45:937">
+                      PLUS MONTHLY
+                    </p>
+                    <p className="[word-break:break-word] font-['Barlow_Condensed:SemiBold'] font-semibold leading-[44px] min-w-full relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)] w-[min-content]" data-node-id="45:938" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+                      ₱1,399 / month
+                    </p>
+                    <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] min-w-full not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] w-[min-content]" data-node-id="45:939">
+                      Balanced performance with guided support.
+                    </p>
+                  </div>
+                  <div className="bg-[var(--apex-border-default,#3b4149)] h-px relative shrink-0 w-full" data-node-id="45:940" data-name="Rectangle" />
+                  <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:941" data-name="Features">
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:942" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:943" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:945">
+                        All Basic Monthly benefits
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:946" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:947" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:949">
+                        One introductory coaching consultation
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:950" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:951" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:953">
+                        Basic fitness assessment
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:954" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:955" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:957">
+                        Workout plan recommendations
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:958" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:959" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:961">
+                        Membership progress overview
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex h-[48px] items-center justify-center relative rounded-[12px] shrink-0 w-full" data-node-id="45:962" data-name="Button">
+                  <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:963">
+                    Choose Plus
+                  </p>
+                </div>
+              </div>
+              <div className="bg-[var(--apex-background-elevated,#1d2024)] content-stretch flex flex-col h-[520px] items-start justify-between p-[24px] relative rounded-[16px] shrink-0 w-[270px]" data-node-id="45:964" data-name="Premium Monthly">
+                <div className="content-stretch flex flex-col gap-[20px] items-start relative shrink-0 w-full" data-node-id="45:965" data-name="Card Content">
+                  <div className="[word-break:break-word] content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:966" data-name="Header">
+                    <p className="font-['Barlow_Condensed:SemiBold'] leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:967">
+                      PREMIUM MONTHLY
+                    </p>
+                    <p className="font-['Barlow_Condensed:SemiBold'] font-semibold leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)] w-full" data-node-id="45:968" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+                      ₱1,899 / month
+                    </p>
+                    <p className="font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] w-full" data-node-id="45:969">
+                      Elite coaching and priority support.
+                    </p>
+                  </div>
+                  <div className="bg-[var(--apex-border-default,#3b4149)] h-px relative shrink-0 w-full" data-node-id="45:970" data-name="Rectangle" />
+                  <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:971" data-name="Features">
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:972" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:973" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:975">
+                        All Plus Monthly benefits
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:976" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:977" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:979">
+                        Two personal coaching sessions per month
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:980" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:981" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:983">
+                        Personalized workout recommendations
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:984" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:985" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:987">
+                        Monthly progress review
+                      </p>
+                    </div>
+                    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full" data-node-id="45:988" data-name="Frame">
+                      <div className="relative shrink-0 size-[16px]" data-node-id="45:989" data-name="check">
+                        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck} />
+                      </div>
+                      <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[196px]" data-node-id="45:991">
+                        Priority coaching requests
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex h-[48px] items-center justify-center relative rounded-[12px] shrink-0 w-full" data-node-id="45:992" data-name="Button">
+                  <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:993">
+                    Choose Premium
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute backdrop-blur-[4px] bg-black h-[1689px] left-0 opacity-65 top-0 w-[1440px]" data-node-id="45:994" data-name="Overlay" />
+      <div className="absolute bg-[var(--apex-background-elevated,#1d2024)] content-stretch drop-shadow-[0px_8px_8px_rgba(0,0,0,0.25),0px_24px_24px_rgba(0,0,0,0.4)] flex flex-col gap-[24px] items-start left-[400px] p-[32px] rounded-[16px] top-[120px] w-[640px]" data-node-id="45:995" data-name="Join Membership Modal">
+        <div className="[word-break:break-word] content-stretch flex flex-col gap-[12px] items-start not-italic relative shrink-0 w-full" data-node-id="45:996" data-name="Header">
+          <p className="font-['Inter:Semi_Bold'] font-semibold leading-[18px] relative shrink-0 text-[12px] text-[color:var(--apex-brand-red-deep,#ab1f24)] tracking-[1px] w-full" data-node-id="45:997">
+            APEX MEMBERSHIP
+          </p>
+          <p className="font-['Barlow_Condensed:SemiBold'] leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:998">
+            JOIN THE APEX
+          </p>
+          <p className="font-['Inter:Regular'] font-normal leading-[24px] relative shrink-0 text-[16px] text-[color:var(--apex-text-secondary,#d1d5db)] w-full" data-node-id="45:999">{`You're one step closer to reaching your fitness goals.`}</p>
+        </div>
+        <div className="[word-break:break-word] bg-[var(--apex-background-base,#121316)] content-stretch flex flex-col gap-[12px] items-start p-[20px] relative rounded-[12px] shrink-0 w-full whitespace-nowrap" data-node-id="45:1000" data-name="Selected Plan Summary">
+          <div className="content-stretch flex items-center justify-between not-italic relative shrink-0 w-full" data-node-id="45:1001" data-name="Frame">
+            <p className="font-['Barlow_Condensed:SemiBold'] leading-[36px] relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)]" data-node-id="45:1002">
+              BASIC MONTHLY
+            </p>
+            <p className="font-['Inter:Semi_Bold'] font-semibold leading-[22px] relative shrink-0 text-[15px] text-[color:var(--apex-brand-red-deep,#ab1f24)]" data-node-id="45:1003">
+              Change Plan
+            </p>
+          </div>
+          <p className="font-['Barlow_Condensed:SemiBold'] font-semibold leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)]" data-node-id="45:1004" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+            ₱1,099 / month
+          </p>
+          <p className="font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)]" data-node-id="45:1005">
+            Duration: 30 days
+          </p>
+        </div>
+        <div className="content-stretch flex flex-col gap-[16px] items-start relative shrink-0 w-full" data-node-id="45:1020" data-name="Registration Form">
+          <p className="[word-break:break-word] font-['Barlow_Condensed:SemiBold'] leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:1021">
+            ACCOUNT DETAILS
+          </p>
+          <div className="content-stretch flex gap-[16px] items-start relative shrink-0 w-full" data-node-id="45:1022" data-name="Frame">
+            <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-w-px relative" data-node-id="45:1023" data-name="Frame">
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:1024">
+                Full Name
+              </p>
+              <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex items-start px-[16px] py-[12px] relative rounded-[8px] shrink-0 w-full" data-node-id="45:1025" data-name="Frame">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[22px] min-w-px not-italic relative text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)]" data-node-id="45:1026">
+                  Enter your full name
+                </p>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-w-px relative" data-node-id="45:1027" data-name="Frame">
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:1028">
+                Email Address
+              </p>
+              <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex items-start px-[16px] py-[12px] relative rounded-[8px] shrink-0 w-full" data-node-id="45:1029" data-name="Frame">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[22px] min-w-px not-italic relative text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)]" data-node-id="45:1030">
+                  you@example.com
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:1031" data-name="Frame">
+            <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:1032">
+              Phone Number
+            </p>
+            <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex items-start px-[16px] py-[12px] relative rounded-[8px] shrink-0 w-full" data-node-id="45:1033" data-name="Frame">
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[22px] min-w-px not-italic relative text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)]" data-node-id="45:1034">
+                09XX XXX XXXX
+              </p>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="45:1035" data-name="Frame">
+            <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] whitespace-nowrap" data-node-id="45:1036">
+              Password
+            </p>
+            <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex items-center justify-between px-[16px] py-[12px] relative rounded-[8px] shrink-0 w-full" data-node-id="45:1037" data-name="Frame">
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] whitespace-nowrap" data-node-id="45:1038">
+                Create a password
+              </p>
+              <div className="relative shrink-0 size-[20px]" data-node-id="45:1231" data-name="eye">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEye} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:1006" data-name="Personal Coach">
+          <p className="[word-break:break-word] font-['Barlow_Condensed:SemiBold'] leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)] w-full" data-node-id="45:1007">
+            PERSONAL COACH
+          </p>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-full" data-node-id="45:1008">
+            Want extra guidance? Choose a coach or train independently.
+          </p>
+          <div className="content-stretch flex gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:1009" data-name="Frame">
+            <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex flex-[1_0_0] flex-col gap-[12px] items-start min-w-px p-[16px] relative rounded-[12px]" data-node-id="45:1010" data-name="Train Independently">
+              <div className="content-stretch flex flex-col items-center justify-center relative shrink-0 size-[40px]" data-node-id="45:1011" data-name="Frame">
+                <div className="relative shrink-0 size-[20px]" data-node-id="45:1225" data-name="user">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgUser} />
+                </div>
+              </div>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[24px] min-w-full not-italic relative shrink-0 text-[16px] text-[color:var(--apex-text-primary,white)] w-[min-content]" data-node-id="45:1013">
+                Train Independently
+              </p>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] min-w-full not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[min-content]" data-node-id="45:1014">{`I'll train on my own for now.`}</p>
+            </div>
+            <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex flex-[1_0_0] flex-col gap-[12px] items-start min-w-px p-[16px] relative rounded-[12px]" data-node-id="45:1015" data-name="Find My Coach">
+              <div className="content-stretch flex flex-col items-center justify-center relative shrink-0 size-[40px]" data-node-id="45:1016" data-name="Frame">
+                <div className="relative shrink-0 size-[20px]" data-node-id="45:1228" data-name="dumbbell">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgDumbbell} />
+                </div>
+              </div>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[24px] min-w-full not-italic relative shrink-0 text-[16px] text-[color:var(--apex-text-primary,white)] w-[min-content]" data-node-id="45:1018">
+                Find My Coach
+              </p>
+              <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] min-w-full not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)] w-[min-content]" data-node-id="45:1019">
+                Get guidance from an Apex fitness coach.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[var(--apex-background-base,#121316)] content-stretch flex flex-col gap-[12px] items-start p-[20px] relative rounded-[12px] shrink-0 w-full" data-node-id="45:1040" data-name="Pricing Summary">
+          <div className="[word-break:break-word] content-stretch flex font-['Inter:Regular'] font-normal items-start justify-between not-italic relative shrink-0 w-full whitespace-nowrap" data-node-id="45:1041" data-name="Frame">
+            <p className="leading-[22px] relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)]" data-node-id="45:1042">
+              Membership
+            </p>
+            <p className="leading-[24px] relative shrink-0 text-[16px] text-[color:var(--apex-text-primary,white)]" data-node-id="45:1043">
+              Basic Monthly
+            </p>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex font-['Inter:Regular'] font-normal items-start justify-between not-italic relative shrink-0 w-full whitespace-nowrap" data-node-id="45:1044" data-name="Frame">
+            <p className="leading-[22px] relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)]" data-node-id="45:1045">
+              Membership Fee
+            </p>
+            <p className="leading-[24px] relative shrink-0 text-[16px] text-[color:var(--apex-text-primary,white)]" data-node-id="45:1046">
+              ₱1,099
+            </p>
+          </div>
+          <div className="[word-break:break-word] content-stretch flex font-['Inter:Regular'] font-normal items-start justify-between not-italic relative shrink-0 w-full whitespace-nowrap" data-node-id="45:1047" data-name="Frame">
+            <p className="leading-[22px] relative shrink-0 text-[14px] text-[color:var(--apex-text-secondary,#d1d5db)]" data-node-id="45:1048">
+              Personal Coach
+            </p>
+            <p className="leading-[24px] relative shrink-0 text-[16px] text-[color:var(--apex-text-primary,white)]" data-node-id="45:1049">
+              None
+            </p>
+          </div>
+          <div className="bg-[var(--apex-border-default,#3b4149)] h-px relative shrink-0 w-full" data-node-id="45:1050" data-name="Rectangle" />
+          <div className="[word-break:break-word] content-stretch flex font-['Barlow_Condensed:SemiBold'] items-center justify-between relative shrink-0 w-full whitespace-nowrap" data-node-id="45:1051" data-name="Frame">
+            <p className="leading-[36px] not-italic relative shrink-0 text-[28px] text-[color:var(--apex-text-primary,white)]" data-node-id="45:1052">
+              TOTAL DUE
+            </p>
+            <p className="font-semibold leading-[44px] relative shrink-0 text-[36px] text-[color:var(--apex-brand-red-deep,#ab1f24)]" data-node-id="45:1053" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
+              ₱1,099
+            </p>
+          </div>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] w-full" data-node-id="45:1054">
+            Optional coaching fees are quoted separately and added only after confirmation.
+          </p>
+        </div>
+        <div className="content-stretch flex gap-[12px] items-center relative shrink-0 w-full" data-node-id="45:1055" data-name="Frame">
+          <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex flex-col items-center justify-center relative rounded-[4px] shrink-0 size-[20px]" data-node-id="45:1056" data-name="Frame">
+            <div className="relative shrink-0 size-[12px]" data-node-id="45:1234" data-name="check">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCheck1} />
+            </div>
+          </div>
+          <p className="[word-break:break-word] flex-[1_0_0] font-['Inter:Regular'] font-normal leading-[0] min-w-px not-italic relative text-[0px] text-[color:var(--apex-text-secondary,#d1d5db)]" data-node-id="45:1058">
+            <span className="leading-[22px] text-[14px]">{`I agree to the `}</span>
+            <span className="[text-underline-position:from-font] decoration-from-font decoration-solid leading-[22px] text-[#ab1f24] text-[14px] underline">Terms and Conditions</span>
+            <span className="leading-[22px] text-[14px]">{` and `}</span>
+            <span className="[text-underline-position:from-font] decoration-from-font decoration-solid leading-[22px] text-[#ab1f24] text-[14px] underline">Privacy Policy</span>
+            <span className="leading-[22px] text-[14px]">.</span>
+          </p>
+        </div>
+        <div className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full" data-node-id="45:1059" data-name="Frame">
+          <div className="bg-[var(--apex-brand-red-deep,#ab1f24)] content-stretch flex h-[56px] items-center justify-center relative rounded-[8px] shrink-0 w-full" data-node-id="45:1060" data-name="Frame">
+            <p className="[word-break:break-word] font-['Inter:Semi_Bold'] font-semibold leading-[22px] not-italic relative shrink-0 text-[15px] text-[color:var(--apex-text-primary,white)] whitespace-nowrap" data-node-id="45:1061">
+              CONTINUE
+            </p>
+          </div>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[0] not-italic relative shrink-0 text-[0px] text-[color:var(--apex-text-secondary,#d1d5db)] text-center w-full" data-node-id="45:1062">
+            <span className="leading-[22px] text-[14px]">{`Already a member? `}</span>
+            <span className="[text-underline-position:from-font] decoration-from-font decoration-solid leading-[22px] text-[#ab1f24] text-[14px] underline">Sign In</span>
+          </p>
+          <p className="[word-break:break-word] font-['Inter:Regular'] font-normal leading-[22px] not-italic relative shrink-0 text-[14px] text-[color:var(--apex-text-muted,#9ba1a9)] text-center w-full" data-node-id="45:1063">
+            Continue leads to the next registration or payment step and does not activate membership.
+          </p>
+        </div>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal leading-[normal] left-[584px] not-italic text-[24px] text-[color:var(--apex-text-muted,#9ba1a9)] top-[24px] whitespace-nowrap" data-node-id="45:3301">
+          ×
+        </p>
+      </div>
+    </div>
+  );
+}
+
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+
+These styles are contained in the design: Apex / Label: Font(family: "Inter", style: Semi Bold, size: 12, weight: 600, lineHeight: 18, letterSpacing: 1), Apex / Display / Hero: Font(family: "Barlow Condensed", style: Bold, size: 76, weight: 700, lineHeight: 80, letterSpacing: 0), Apex / Body / Large: Font(family: "Inter", style: Regular, size: 18, weight: 400, lineHeight: 28, letterSpacing: 0), Apex / Button: Font(family: "Inter", style: Semi Bold, size: 15, weight: 600, lineHeight: 22, letterSpacing: 0), Apex / Heading / H2: Font(family: "Barlow Condensed", style: SemiBold, size: 36, weight: 600, lineHeight: 44, letterSpacing: 0), Apex / Body / Regular: Font(family: "Inter", style: Regular, size: 16, weight: 400, lineHeight: 24, letterSpacing: 0), Apex / Heading / H3: Font(family: "Barlow Condensed", style: SemiBold, size: 28, weight: 600, lineHeight: 36, letterSpacing: 0), Apex / Body / Small: Font(family: "Inter", style: Regular, size: 14, weight: 400, lineHeight: 22, letterSpacing: 0).
+
+The generated code contains image and SVG URL constants, e.g. const image = 'https://www.figma.com/api/mcp/asset/550e8400-e29b-41d4-a716-446655440000.png'. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.

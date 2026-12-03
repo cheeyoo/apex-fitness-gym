@@ -1,0 +1,393 @@
+/* Homepage: translated from the existing 1440 × 960 Apex Figma frame. */
+.apex-home {
+  color: #fff;
+  background: #121316;
+  overflow: hidden;
+}
+
+.apex-hero {
+  position: relative;
+  min-height: 960px;
+  min-height: max(960px, 100svh);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.apex-hero__gym {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-color: #121316;
+  background-position: center;
+  background-size: cover;
+  filter: blur(2.6px);
+  opacity: 0.4;
+}
+
+.apex-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(18, 19, 22, 0.25) 35%,
+      rgba(171, 31, 36, 0.25) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(18, 19, 22, 0.86) 0%,
+      rgba(18, 19, 22, 0.52) 57%,
+      rgba(18, 19, 22, 0.15) 100%
+    );
+  pointer-events: none;
+}
+
+.apex-hero__athletes {
+  position: absolute;
+  z-index: -1;
+  width: 1064px;
+  max-width: none;
+  height: auto;
+  right: calc(50% - 1049px);
+  top: 97px;
+  pointer-events: none;
+  user-select: none;
+  transform: scaleX(-1); /* Figma image layer is mirrored horizontally */
+}
+
+.apex-hero__content {
+  position: relative;
+  z-index: 2;
+  width: min(665px, calc(100% - 108px));
+  margin-left: max(54px, calc((100% - 1440px) / 2 + 54px));
+  padding-top: 235px;
+  padding-bottom: 76px;
+}
+
+.apex-hero__title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: clamp(44px, 4.45vw, 64px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  animation: apex-home-rise 0.7s both;
+}
+
+.apex-hero__headline-light {
+  display: block;
+  width: fit-content;
+  background: linear-gradient(90deg, #fff 0%, #a1a1a1 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.apex-hero__headline-red {
+  background: none;
+  -webkit-text-fill-color: #d62d30;
+  color: #d62d30;
+}
+
+.apex-hero__description {
+  max-width: 553px;
+  margin: 25px 0 0;
+  font-family: "Inter", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.19;
+  letter-spacing: -0.03em;
+  color: #d1d5db;
+  text-align: justify;
+  animation: apex-home-rise 0.7s 0.12s both;
+}
+
+.apex-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 248px;
+  min-height: 85px;
+  margin-top: 58px;
+  border-radius: 18px;
+  background: #ab1f24;
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  gap: 6px;
+  transition:
+    background 0.22s ease,
+    transform 0.22s ease;
+  animation: apex-home-rise 0.7s 0.23s both;
+}
+
+.apex-hero__cta strong {
+  font-style: italic;
+  font-weight: 800;
+}
+.apex-hero__cta:hover {
+  background: #d62d30;
+  transform: translateY(-3px);
+}
+.apex-hero__cta:focus-visible,
+.apex-hero__socials a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+
+.apex-hero__socials {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+  animation: apex-home-rise 0.7s 0.32s both;
+}
+
+.apex-hero__socials a,
+.apex-hero__socials > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.apex-hero__socials a:hover {
+  transform: translateY(-3px);
+  opacity: 0.8;
+}
+.apex-hero__facebook {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  background: #fff;
+  color: #18191c;
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+  font-size: 36px;
+  line-height: 31px;
+}
+.apex-hero__instagram {
+  display: block;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.apex-hero__instagram-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+@keyframes apex-home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1200px) {
+  .apex-hero__athletes {
+    width: 880px;
+    right: -260px;
+    top: 140px;
+    opacity: 0.82;
+  }
+  .apex-hero__content {
+    padding-top: 225px;
+  }
+  .apex-hero__title {
+    font-size: clamp(42px, 5.2vw, 62px);
+  }
+}
+
+@media (max-width: 800px) {
+  .apex-hero {
+    min-height: 820px;
+    min-height: 100svh;
+  }
+  .apex-hero__gym {
+    background-position: 55% center;
+  }
+  .apex-hero__shade {
+    background:
+      linear-gradient(90deg, rgba(18, 19, 22, 0.86), rgba(18, 19, 22, 0.5)),
+      linear-gradient(0deg, rgba(171, 31, 36, 0.28), transparent);
+  }
+  .apex-hero__athletes {
+    width: min(850px, 125vw);
+    right: -55vw;
+    top: 140px;
+    opacity: 0.48;
+  }
+  .apex-hero__content {
+    width: calc(100% - 44px);
+    margin-left: 22px;
+    padding-top: 205px;
+  }
+  .apex-hero__title {
+    white-space: normal;
+    font-size: clamp(40px, 7.6vw, 58px);
+    line-height: 1.14;
+  }
+  .apex-hero__description {
+    max-width: 540px;
+    font-size: clamp(16px, 2.8vw, 20px);
+    line-height: 1.55;
+    text-align: left;
+  }
+  .apex-hero__cta {
+    width: auto;
+    min-width: 215px;
+    min-height: 64px;
+    padding: 0 24px;
+    margin-top: 35px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .apex-hero__athletes {
+    width: 680px;
+    right: -385px;
+    top: 210px;
+    opacity: 0.29;
+  }
+  .apex-hero__content {
+    padding-top: 190px;
+  }
+  .apex-hero__title {
+    font-size: clamp(35px, 9.5vw, 46px);
+  }
+  .apex-hero__description {
+    margin-top: 25px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .apex-hero__socials {
+    margin-top: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-hero__title,
+  .apex-hero__description,
+  .apex-hero__cta,
+  .apex-hero__socials {
+    animation: none;
+  }
+  .apex-hero__cta,
+  .apex-hero__socials a {
+    transition: none;
+  }
+}
+
+.apex-martial {
+  margin-top: 80px;
+  margin-bottom: 80px;
+}
+
+.apex-martial__intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.apex-martial__intro > div {
+  max-width: 730px;
+}
+
+.apex-martial__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: #c7cbd0;
+  padding-bottom: 16px;
+}
+
+.apex-martial__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.apex-martial__card h3 {
+  margin-top: 0;
+}
+
+.apex-martial__card dl {
+  margin: 20px 0 24px;
+}
+
+.apex-martial__card dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #363a40;
+}
+
+.apex-martial__card dt {
+  color: #aab0b8;
+}
+
+.apex-martial__card dd {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.apex-martial__card .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apex-martial__note {
+  margin-top: 24px;
+}
+
+@media (max-width: 1000px) {
+  .apex-martial__intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .apex-martial__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .apex-martial {
+    margin-top: 48px;
+    margin-bottom: 48px;
+  }
+
+  .apex-martial__grid {
+    grid-template-columns: 1fr;
+  }
+}

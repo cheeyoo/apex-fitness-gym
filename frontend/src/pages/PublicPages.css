@@ -1,0 +1,65 @@
+.about-page .about-reveal.is-pending {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.about-page .about-reveal.is-revealed {
+  animation: apex-about-reveal 650ms ease both;
+}
+
+.about-page .advantage-card,
+.about-page .facility-img img {
+  transition: transform 250ms ease;
+}
+
+.about-page .advantage-card:hover {
+  transform: translateY(-5px);
+}
+
+.about-page .facility-img:hover img {
+  transform: scale(1.035);
+}
+
+.contact-layout {
+  align-items: start;
+}
+
+.contact-layout .contact-info {
+  align-self: start;
+}
+
+.contact-info > :last-child {
+  margin-bottom: 0;
+}
+
+@keyframes apex-about-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-reveal.is-pending {
+    opacity: 1;
+    transform: none;
+  }
+
+  .about-page .about-reveal.is-revealed {
+    animation: none;
+  }
+
+  .about-page .advantage-card,
+  .about-page .facility-img img {
+    transition: none;
+  }
+
+  .about-page .advantage-card:hover,
+  .about-page .facility-img:hover img {
+    transform: none;
+  }
+}

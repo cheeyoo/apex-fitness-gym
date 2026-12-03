@@ -1,0 +1,33 @@
+.apex-confirmation {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #464b51;
+  border-radius: 15px;
+  background: #1d2024;
+  color: #fff;
+}
+
+.apex-confirmation::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.confirmation-content {
+  margin: 22px 0;
+  line-height: 1.7;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.confirmation-content .details-list {
+  margin: 0;
+}

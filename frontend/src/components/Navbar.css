@@ -1,0 +1,184 @@
+﻿.apex-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: #121316;
+  color: #fff;
+  animation: apex-nav-enter .45s cubic-bezier(.2,.7,.2,1) both;
+}
+.apex-navbar--home {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  background: transparent;
+}
+.apex-navbar__inner {
+  height: 102px;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 0 22px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.apex-navbar__brand {
+  display: flex; align-items: center; gap: 6px;
+  flex: 0 0 auto;
+  text-decoration: none; color: #fff;
+  font: 700 15px/1 var(--font-display,"Barlow Condensed",sans-serif);
+  white-space: nowrap;
+}
+.apex-navbar__brand b { color: #d62d30; }
+.apex-navbar__emblem { width: 60px; height: 60px; object-fit: contain; }
+.apex-navbar__links {
+  display: flex;
+  position: relative;
+  gap: clamp(20px,3.7vw,54px);
+  align-items: center; justify-content: center;
+  padding-top: 5px;
+}
+.apex-navbar__link {
+  display: inline-flex;
+  position: relative;
+  height: 42px;
+  align-items: center;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  font: 600 20px/1 var(--font-display,"Barlow Condensed",sans-serif);
+  transition: color .2s ease;
+}
+.apex-navbar__link:hover, .apex-navbar__link.is-active { color: #d62d30; }
+.apex-navbar__indicator {
+  position: absolute;
+  pointer-events: none;
+  left: 0; bottom: 0;
+  height: 3px;
+  width: var(--nav-indicator-width,0px);
+  border-radius: 2px;
+  background: #ab1f24;
+  opacity: var(--nav-indicator-opacity,0);
+  transform: translateX(var(--nav-indicator-x,0px));
+  transition: transform .34s cubic-bezier(.2,.7,.2,1), width .34s cubic-bezier(.2,.7,.2,1), opacity .2s ease;
+}
+.apex-navbar__actions { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+.apex-navbar__account-wrap { position: relative; }
+.apex-navbar__account {
+  width: 144px; height: 54px;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 18px; background: #1d2024;
+  border: 0;
+  padding: 0;
+  border-radius: 14px; color: #fff;
+  font: 700 15px var(--font-body,"Inter",sans-serif);
+  text-decoration: none;
+  box-shadow: 0 4px 4px rgba(0,0,0,.25);
+  transition: background .2s ease, transform .2s ease;
+}
+.apex-navbar__account:hover,.apex-navbar__account[aria-expanded="true"] { background: #292d33; }
+.apex-navbar__account:hover { transform: translateY(-2px); }
+.apex-navbar__account-menu {
+  position: absolute;
+  right: 0; top: calc(100% + 12px);
+  display: flex; flex-direction: column; gap: 4px;
+  min-width: 212px;
+  padding: 10px;
+  background: #1d2024;
+  border: 1px solid #30343a;
+  border-radius: 14px;
+  box-shadow: 0 18px 35px rgba(0,0,0,.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2,.7,.2,1), visibility 0s .24s;
+}
+.apex-navbar__account-menu.is-open { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+.apex-navbar__account-link,.apex-navbar__signout {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 42px;
+  padding: 11px 13px;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  color: #d1d5db;
+  font: 600 13px/1.4 var(--font-body,"Inter",sans-serif);
+  text-align: left; text-decoration: none;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.apex-navbar__account-link:hover,.apex-navbar__account-link.is-active,.apex-navbar__signout:hover { color: #fff; background: #292d33; }
+.apex-navbar__account-link:hover,.apex-navbar__signout:hover { transform: translateX(2px); }
+.apex-navbar__account-link.is-active { color: #ff686d; }
+.apex-navbar__signout { border-top: 1px solid #30343a; margin-top: 5px; padding-top: 13px; border-radius: 0 0 8px 8px; }
+.apex-navbar__cart {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #1d2024; color: #fff;
+  text-decoration: none;
+  font: 600 13px var(--font-body,"Inter",sans-serif);
+  transition: background .2s ease;
+}
+.apex-navbar__cart:hover { background: #292d33; }
+.apex-navbar__toggle { display: none; color: #fff; background: none; border: 0; padding: 9px; cursor: pointer; }
+.apex-navbar__mobile-panel { display: none; }
+.apex-navbar :is(a,button):focus-visible { outline: 2px solid #d62d30; outline-offset: 4px; }
+@keyframes apex-nav-enter { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 1150px) {
+  .apex-navbar__inner { padding: 0 22px; }
+  .apex-navbar__links { gap: 21px; }
+  .apex-navbar__link { font-size: 18px; }
+  .apex-navbar__brand { font-size: 13px; }
+  .apex-navbar__account { width: 118px; gap: 10px; }
+}
+@media (max-width: 950px) {
+  .apex-navbar__links,.apex-navbar__account,.apex-navbar__account-wrap { display: none; }
+  .apex-navbar__toggle { display: flex; }
+  .apex-navbar__inner { height: 88px; }
+  .apex-navbar__emblem { width: 54px; height: 54px; }
+  .apex-navbar__mobile-panel,.apex-navbar__mobile-account-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .28s cubic-bezier(.2,.7,.2,1), visibility 0s .28s;
+  }
+  .apex-navbar__mobile-panel { background: #1d2024; box-shadow: 0 15px 30px rgba(0,0,0,.25); }
+  .apex-navbar__mobile-panel.is-open,.apex-navbar__mobile-account-panel.is-open { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  .apex-navbar__mobile-clip { min-height: 0; overflow: hidden; }
+  .apex-navbar__mobile {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
+    padding: 16px 24px 26px;
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity .2s ease, transform .28s cubic-bezier(.2,.7,.2,1);
+  }
+  .apex-navbar__mobile-panel.is-open .apex-navbar__mobile { opacity: 1; transform: translateY(0); }
+  .apex-navbar__mobile .apex-navbar__link { height: 40px; flex-shrink: 0; width: fit-content; }
+  .apex-navbar__mobile .apex-navbar__link::after {
+    position: absolute; content: "";
+    left: 0; right: 0; bottom: 0;
+    height: 2px; border-radius: 2px;
+    background: #ab1f24;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .25s ease;
+  }
+  .apex-navbar__mobile .apex-navbar__link.is-active::after { transform: scaleX(1); }
+  .apex-navbar__mobile-account {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 42px; width: fit-content;
+    color: #fff; background: none; border: 0;
+    font: 600 18px var(--font-display,"Barlow Condensed",sans-serif);
+    text-decoration: none; padding: 8px 0;
+  }
+  .apex-navbar__mobile-account svg:last-child { transition: transform .25s ease; }
+  .apex-navbar__mobile-account .is-expanded { transform: rotate(180deg); }
+  .apex-navbar__mobile-account-links { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 0 14px; }
+}
+@media (max-width: 480px) {
+  .apex-navbar__inner { padding: 0 16px; }
+  .apex-navbar__brand { font-size: 12px; gap: 2px; }
+  .apex-navbar__emblem { width: 46px; height: 46px; }
+  .apex-navbar__cart { padding: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apex-navbar,.apex-navbar *,.apex-navbar *::after { animation: none; transition: none; }
+}

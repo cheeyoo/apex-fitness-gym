@@ -1,0 +1,32 @@
+.payment-method {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  min-width: 0;
+}
+.payment-method legend {
+  margin-bottom: 18px;
+}
+.payment-method .choice-card {
+  padding-right: 36px;
+}
+.payment-method .choice-card strong {
+  font-size: 22px;
+}
+.student-proof-field input {
+  text-transform: none;
+}
+.payment-result {
+  max-width: 680px;
+  margin-inline: auto;
+}
+.payment-result .card-actions {
+  margin-top: 24px;
+}
+.student-review-list {
+  display: grid;
+  gap: 24px;
+}
+.student-review-list .field {
+  margin-block: 20px;
+}

@@ -1,0 +1,144 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const atlas = require("../utils/atlasStore");
+const mongo = require("../config/mongo");
+const checkout = require("../utils/checkouts");
+const { digest, LOCKOUT_MS } = require("../utils/authSessions");
+const { createMemoryAtlas } = require("../test-support/atlasMemory");
+const { createApp } = require("../app");
+
+const secret = "apex-isolated-qa-secret-at-least-32-characters";
+const password = "Apex-test-password-123";
+const passwordHash = bcrypt.hashSync(password, 4);
+
+async function fixture(t, overrides = {}) {
+  for (const [key, value] of Object.entries({
+    JWT_SECRET: secret, QR_SIGNING_SECRET: secret, NODE_ENV: "test",
+    CLIENT_URL: "https://apex.example.test/", PAYMENT_DEMO_MODE: "true",
+  })) {
+    const original = process.env[key];
+    process.env[key] = value;
+    t.after(() => original === undefined ? delete process.env[key] : process.env[key] = original);
+  }
+  const state = {
+    users: [{ id: 7, full_name: "QA Member", email: "qa@example.test", role: "member", password_hash: passwordHash }, { id: 99, full_name: "QA Admin", email: "admin@example.test", role: "admin", password_hash: passwordHash }],
+    plans: [{ id: 1, name: "Monthly", price: 900, duration_days: 30, is_active: 1 }],
+    memberships: [{ id: 1, user_id: 7, plan_id: 1, status: "active", start_date: "2020-01-01", end_date: "2099-12-31" }],
+    locations: [{ id: 1, branch_name: "Open branch", is_active: 1 }, { id: 2, branch_name: "Closed branch", is_active: 0 }],
+    products: [{ id: 1, name: "QA Water", price: 25, stock: 10, is_active: 1 }],
+    attendance: [], orders: [], order_items: [], apex_checkouts: [], physical_card_requests: [],
+    apex_auth_sessions: [7, 99].map(id => ({ _id: `qa-session-${id}`, user_id: id, expires_at_ms: Date.now() + 3600000, revoked_at_ms: null })),
+    ...overrides,
+  };
+  const memory = createMemoryAtlas(state);
+  t.mock.method(atlas, "collection", memory.collection);
+  t.mock.method(atlas, "withTransaction", memory.withTransaction);
+  t.mock.method(atlas, "nextId", memory.nextId);
+  t.mock.method(mongo, "connect", () => { throw Error("QA must never connect to a real database"); });
+  const server = await new Promise(resolve => { const server = createApp().listen(0, "127.0.0.1", () => resolve(server)); });
+  t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
+  async function request(path, { method = "GET", user, body, headers = {}, raw } = {}) {
+    if (user) headers.Authorization = `Bearer ${jwt.sign({ id: user, sid: `qa-session-${user}` }, secret, { issuer: "apex-api", audience: "apex-client", expiresIn: "5m" })}`;
+    if (body !== undefined || raw !== undefined) headers["Content-Type"] = "application/json";
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method, headers, body: raw ?? (body === undefined ? undefined : JSON.stringify(body)) });
+    const text = await response.text();
+    return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null };
+  }
+  return { state, request, memory };
+}
+
+test("credentialed CORS accepts the configured origin and rejects unrelated origins", async t => {
+  const { request } = await fixture(t);
+  const response = await request("/health", { headers: { Origin: "https://apex.example.test" } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://apex.example.test");
+  assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+  assert.equal((await request("/health", { headers: { Origin: "https://untrusted.example.test" } })).status, 403);
+  const preflight = await request("/auth/login", { method: "OPTIONS", headers: { Origin: "https://apex.example.test", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" } });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-credentials"), "true");
+  process.env.NODE_ENV = "production";
+  assert.equal((await request("/health", { headers: { Origin: "http://localhost:5173" } })).status, 403);
+});
+
+test("missing, malformed and non-object request bodies return JSON client errors", async t => {
+  const { request } = await fixture(t);
+  for (const options of [{}, { raw: "{" }, { body: [] }, { body: null }]) {
+    const response = await request("/auth/login", { method: "POST", ...options });
+    assert.equal(response.status, 400);
+    assert.equal(typeof response.body.message, "string");
+  }
+  assert.equal((await request("/does-not-exist")).status, 404);
+});
+
+test("registration rejects non-string credentials and bcrypt-truncated passwords before persistence", async t => {
+  const { request, state } = await fixture(t);
+  const body = { full_name: "New Member", email: "new@example.test", phone: "09123456789", password: "valid-password" };
+  for (const changes of [{ password: { injected: true } }, { password: "x".repeat(73) }, { password: "😀".repeat(19) }, { full_name: { invalid: true } }, { phone: ["09123456789"] }]) {
+    const result = await request("/auth/register", { method: "POST", body: { ...body, ...changes } });
+    assert.equal(result.status, 400, JSON.stringify(changes));
+  }
+  assert.equal(state.users.length, 2);
+});
+
+test("expired login lockouts give the account a fresh attempt window", async t => {
+  const { request, state } = await fixture(t, { apex_login_attempts: [{ _id: digest("qa@example.test"), failures: 5, locked_until_ms: Date.now() - LOCKOUT_MS }] });
+  const result = await request("/auth/login", { method: "POST", body: { identifier: "qa@example.test", password: "incorrect" } });
+  assert.equal(result.status, 401);
+  assert.equal(state.apex_login_attempts[0].failures, 1);
+  assert.equal(state.apex_login_attempts[0].locked_until_ms, 0);
+});
+
+test("login, cookie refresh, protected account and logout work through the real HTTP app", async t => {
+  const { request } = await fixture(t);
+  const loggedIn = await request("/auth/login", { method: "POST", body: { identifier: "QA@example.test", password, remember_me: true } });
+  assert.equal(loggedIn.status, 200);
+  assert.equal(loggedIn.body.user.id, 7);
+  assert.equal(loggedIn.body.user.password_hash, undefined);
+  assert.match(loggedIn.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(loggedIn.headers.get("cache-control"), "no-store");
+  const cookie = loggedIn.headers.get("set-cookie").split(";")[0];
+  const refreshed = await request("/auth/refresh", { method: "POST", headers: { Cookie: cookie } });
+  assert.equal(refreshed.status, 200);
+  const token = refreshed.body.token;
+  assert.equal((await request("/auth/me", { headers: { Authorization: `Bearer ${token}` } })).status, 200);
+  assert.equal((await request("/auth/logout", { method: "POST", headers: { Cookie: refreshed.headers.get("set-cookie").split(";")[0] } })).status, 204);
+  assert.equal((await request("/auth/me", { headers: { Authorization: `Bearer ${token}` } })).status, 401);
+});
+
+test("checkout cannot reserve inventory for a closed branch", async t => {
+  const { state } = await fixture(t);
+  await assert.rejects(checkout.createOrder(7, { items: [{ product_id: 1, quantity: 2 }], location_id: 2, payment_method: "maya", idempotency_key: "closed-branch-001" }), { status: 400 });
+  assert.equal(state.products[0].stock, 10);
+  assert.equal(state.orders.length, 0);
+});
+
+test("walk-in rates remain informational when online purchase is disabled", async t => {
+  const { request } = await fixture(t, { plans: [{ id: 1, name: "Walk-in", is_active: 1 }, { id: 2, name: "Student walk-in", is_active: 0 }] });
+  assert.deepEqual((await request("/walk-in-rates")).body.map(row => row.id), [1, 2]);
+  assert.deepEqual((await request("/plans")).body, []);
+});
+
+test("legacy UTC attendance produces the same Manila totals regardless of server timezone", async t => {
+  const priorTZ = process.env.TZ;
+  process.env.TZ = "Asia/Manila";
+  t.after(() => priorTZ === undefined ? delete process.env.TZ : process.env.TZ = priorTZ);
+  t.mock.method(Date, "now", () => Date.parse("2026-03-01T03:00:00Z"));
+  const { request } = await fixture(t, { attendance: [{ id: 1, user_id: 7, check_in_time: "2026-02-28 17:15:00" }] });
+  const result = await request("/member/attendance", { user: 7 });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.this_month, 1);
+  assert.equal(result.body.streak, 1);
+  assert.equal(result.body.attendance[0].check_in_time, "2026-02-28T17:15:00.000Z");
+});
+
+test("a physical-card request stays single after retries and concurrent submissions", async t => {
+  const { request, state } = await fixture(t);
+  const options = { method: "POST", user: 7, body: { membership_id: 1, location_id: 1, delivery_method: "pickup" } };
+  const results = await Promise.all([request("/member/physical-card-requests", options), request("/member/physical-card-requests", options)]);
+  assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);
+  assert.equal(state.physical_card_requests.length, 1);
+  assert.equal((await request("/member/physical-card-requests", options)).status, 409);
+});

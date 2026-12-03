@@ -1,0 +1,85 @@
+﻿.shop-page .product-card > a > .image-slot > img,
+.product-detail-page .product-gallery > .image-slot > img,
+.product-detail-page .related-card .image-slot > img,
+.cart-page .cart-row > .image-slot > img,
+.orders-page .order-line .image-slot > img {
+  object-fit: contain;
+}
+
+.checkout-review-items {
+  padding: 0;
+  list-style: none;
+}
+
+.shop-page .product-card > a > .image-slot,
+.product-detail-page .product-gallery > .image-slot,
+.product-detail-page .related-card .image-slot {
+  aspect-ratio: 4 / 5;
+  height: auto;
+  width: 100%;
+}
+
+.shop-page .product-card > a > .image-slot > img,
+.product-detail-page .product-gallery > .image-slot > img,
+.product-detail-page .related-card .image-slot > img {
+  position: absolute;
+  inset: 0;
+}
+
+.shop-page .product-card > a > .image-slot > img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+
+.product-detail-page .product-gallery {
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}
+
+.shop-page .product-card .listing-body {
+  min-height: 0;
+  flex: 1;
+}
+
+.shop-page .product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-page .shop-product-grid {
+  gap: 18px;
+}
+
+.shop-page .product-card .listing-body {
+  padding: 18px;
+  gap: 8px;
+}
+
+.shop-page .product-card .listing-body h3 {
+  font-size: 23px;
+}
+
+.shop-page .product-card .plan-price {
+  font-size: 27px;
+}
+
+.product-detail-page .product-detail-grid {
+  align-items: start;
+}
+
+.shop-page .product-card > a > .energy-drink-image > img,
+.product-detail-page .product-gallery > .energy-drink-image > img,
+.product-detail-page .related-card .energy-drink-image > img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+
+.checkout-review-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0;
+}
