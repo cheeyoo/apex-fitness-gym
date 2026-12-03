@@ -22,6 +22,7 @@ router.get("/", async (req, res) => {
     res.json({
       orders: await Promise.all(
         orders.map(async (order) => {
+          order.id ??= order._id;
           const branchId = order.location_id ?? order.branch_id;
           if (branchId != null) {
             const branch = await locations.findOne({

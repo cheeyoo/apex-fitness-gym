@@ -14,6 +14,9 @@ export default function Navbar(){
   const {user,logout}=useAuth();
   const location=useLocation();
   const [panels,setPanels]=useState({key:null,mobile:false,account:false});
+  const [signingOut,setSigningOut]=useState(false);
+  const [signOutError,setSignOutError]=useState('');
+  const signingOutRef=useRef(false);
   const navRef=useRef(null);
   const headerRef=useRef(null);
   const accountRef=useRef(null);
@@ -27,7 +30,15 @@ export default function Navbar(){
   const close=()=>setPanels({key:null,mobile:false,account:false});
   const closeAccount=()=>setPanels(current=>({...current,account:false}));
   const toggleAccount=()=>setPanels({key:location.key,mobile:menuOpen,account:!accountOpen});
-  const signOut=()=>{close();logout();};
+  const signOut=async()=>{
+    if(signingOutRef.current)return;
+    signingOutRef.current=true;
+    setSigningOut(true);
+    setSignOutError('');
+    try{await logout();close();}
+    catch{setSignOutError('Sign out failed. Check your connection and try again.');}
+    finally{signingOutRef.current=false;setSigningOut(false);}
+  };
 
   // Keep one underline mounted so it can slide between the actual link positions.
   useLayoutEffect(()=>{
@@ -80,8 +91,10 @@ export default function Navbar(){
   },[menuOpen,accountOpen]);
 
   const accountItems=<>
+    {user?.role==='admin'&&<NavLink to="/admin" onClick={close} className="apex-navbar__account-link">Staff workspace</NavLink>}
     {accountLinks.map(([label,to])=><NavLink to={to} key={to} onClick={close} className={({isActive})=>`apex-navbar__account-link ${isActive?'is-active':''}`}>{label}</NavLink>)}
-    <button className="apex-navbar__signout" type="button" onClick={signOut}><LogOut size={16}/>Sign Out</button>
+    <button className="apex-navbar__signout" type="button" disabled={signingOut} onClick={signOut}><LogOut size={16}/>{signingOut?'Signing out…':'Sign Out'}</button>
+    {signOutError&&<p role="alert" className="apex-navbar__signout-error">{signOutError}</p>}
   </>;
   const closeAccountOnBlur=(event)=>{
     if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))closeAccount();

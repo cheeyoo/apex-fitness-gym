@@ -6,9 +6,13 @@ import { useMember } from "../services/useMember";
 import { usePublic } from "../services/usePublic";
 import { money, readableDate } from "../data/figmaContent";
 import api from "../services/api";
+import { isOpenCardRequest } from "../utils/admin";
 
 export default function PhysicalCardPage() {
   const membership = useMember("/member/membership");
+  const history = useMember("/member/physical-card-requests");
+  const requests = history.data?.requests || [];
+  const openRequest = requests.find(isOpenCardRequest);
   const m = membership.data?.membership || membership.data?.current;
   const active = m?.status === "active";
   const branchCatalog = usePublic("/locations");
@@ -30,6 +34,8 @@ export default function PhysicalCardPage() {
     setError("");
     setSuccess("");
     if (!active) return setError("An active membership is required.");
+    if (history.loading || history.error) return setError("Load your existing card requests before submitting a new request.");
+    if (openRequest) return setError("Your card request is already in progress. Check its status below.");
     if (method === "pickup" && !pickupReady) return setError("Choose an available pickup branch.");
     if (method === "delivery" && !address.trim()) return setError("Enter your delivery address.");
     submitting.current = true;
@@ -43,6 +49,7 @@ export default function PhysicalCardPage() {
         notes: note.trim(),
       });
       setSuccess("Card request submitted. Staff will confirm collection or delivery arrangements and the card fee.");
+      history.reload();
     } catch (err) { setError(getError(err)); }
     finally { submitting.current = false; setBusy(false); }
   }
@@ -54,9 +61,19 @@ export default function PhysicalCardPage() {
       <div className="apex-panel"><p className="eyebrow">PHYSICAL CARD</p><h3>Request your card</h3><p className="muted">Card fees, delivery availability, and pickup details are confirmed by the gym.</p></div>
     </div>
     <section className="content-section">
+      <SectionTitle>CARD REQUEST HISTORY</SectionTitle>
+      <PublicDataState loading={history.loading} error={history.error} reload={history.reload} />
+      {!history.loading && !history.error && (requests.length ? <div className="record-list">{requests.map((request) => <article className="apex-panel" key={request.id}>
+        <div className="record-row"><div><h3>Card request #{request.id}</h3><p className="muted">{readableDate(request.created_at)} · {request.delivery_method === "delivery" ? "Delivery" : "Branch pickup"}</p></div><span className="status-small">{String(request.status || "pending").replaceAll("_", " ")}</span></div>
+        <p>{request.delivery_method === "delivery" ? request.address : request.branch_name || "Pickup branch to be confirmed"}</p>
+        {request.staff_notes && <p className="muted">Staff update: {request.staff_notes}</p>}
+        {request.fee != null && <p className="muted">Card fee: {money(request.fee)}</p>}
+      </article>)}</div> : <p className="muted">No physical card requests yet.</p>)}
+    </section>
+    <section className="content-section">
       <SectionTitle>REQUEST DETAILS</SectionTitle>
       <PublicDataState loading={membership.loading} error={membership.error} reload={membership.reload} />
-      {!membership.loading && !membership.error && (!active ? <EmptyState title="ACTIVE MEMBERSHIP REQUIRED" description="You need an active membership before requesting a physical card." to="/membership/my" label="My Membership" /> : <form className="apex-panel stack" onSubmit={submit}>
+      {!membership.loading && !membership.error && (!active ? <EmptyState title="ACTIVE MEMBERSHIP REQUIRED" description="You need an active membership before requesting a physical card." to="/membership/my" label="My Membership" /> : openRequest ? <EmptyState title="YOUR CARD REQUEST IS IN PROGRESS" description="Track your request above. Staff will update its status when your card is ready." /> : <form className="apex-panel stack" onSubmit={submit}>
         <div><p className="eyebrow">SELECTED MEMBERSHIP</p><h3>{m.plan_name || "Membership"}</h3><p className="muted">{money(m.price)} / {m.status} / {readableDate(m.end_date)}</p></div>
         <div><p className="eyebrow">DELIVERY / PICKUP METHOD</p><div className="choice-grid">
           <label className={`choice-card ${method === "pickup" ? "selected" : ""}`}><input type="radio" name="delivery-method" checked={method === "pickup"} onChange={() => setMethod("pickup")} /><strong>Branch pickup</strong><small>Collect at your preferred branch</small></label>
@@ -69,7 +86,7 @@ export default function PhysicalCardPage() {
         <label className="field">OPTIONAL NOTE<textarea rows="3" maxLength={350} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Add pickup instructions, preferred timing, or any other request details." /></label>
         <div className="apex-panel fee-summary"><h3>CARD FEE SUMMARY</h3><p>Card and delivery fees will be confirmed by the gym.</p><small className="muted">No charge is collected by this form.</small></div>
         <Feedback error={error} success={success} />
-        <SubmitButton busy={busy || !!success || (method === "pickup" && !pickupReady)}>{success ? "REQUEST SUBMITTED" : "REQUEST CARD"}</SubmitButton>
+        <SubmitButton busy={busy || history.loading || !!history.error || !!success || (method === "pickup" && !pickupReady)}>{success ? "REQUEST SUBMITTED" : "REQUEST CARD"}</SubmitButton>
       </form>)}
     </section>
   </main>;

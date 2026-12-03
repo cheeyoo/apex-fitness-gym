@@ -45,6 +45,7 @@ export default function DashboardPage() {
         title={`WELCOME, ${String(user?.full_name || "MEMBER").toUpperCase()}`}
         description="Track your membership, attendance, coaching requests, and recent orders in one place."
       />
+      {user?.role === "admin" && <p><Link className="btn-primary" to="/admin">Open staff workspace</Link></p>}
       <PublicDataState loading={loading} error={error} reload={reload} />
       {!loading && !error && (
         <>

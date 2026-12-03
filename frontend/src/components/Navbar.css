@@ -108,6 +108,7 @@
 .apex-navbar__account-link:hover,.apex-navbar__signout:hover { transform: translateX(2px); }
 .apex-navbar__account-link.is-active { color: #ff686d; }
 .apex-navbar__signout { border-top: 1px solid #30343a; margin-top: 5px; padding-top: 13px; border-radius: 0 0 8px 8px; }
+.apex-navbar__signout-error { color: #ff9d9d; font-size: 12px; line-height: 1.5; padding: 0 13px; margin: 8px 0; }
 .apex-navbar__cart {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 11px 12px;

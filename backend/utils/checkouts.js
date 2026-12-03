@@ -242,12 +242,8 @@ async function createMembership(userId, body, renewal = false) {
       [endField]: null,
       created_at: new Date(),
       updated_at: new Date(),
-      ...(membershipShape && !("student_verification" in membershipShape)
-        ? {}
-        : { student_verification: proof ? "verified" : "not_required" }),
-      ...(membershipShape && !("qr_token" in membershipShape)
-        ? {}
-        : { qr_token: crypto.randomBytes(32).toString("hex") }),
+      student_verification: proof ? "verified" : "not_required",
+      qr_token: crypto.randomBytes(32).toString("hex"),
     };
     const member = await nextRow(
       database,
@@ -281,7 +277,7 @@ async function createMembership(userId, body, renewal = false) {
         idempotency_key: key,
         request_hash: requestHash,
         duration_days: days,
-        renewal_from_id: current?.id || null,
+        renewal_from_id: current?.id ?? current?._id ?? null,
         line_items: [{ name: plan.name, amount, currency: "PHP", quantity: 1 }],
       },
       session,
@@ -436,9 +432,7 @@ async function createOrder(userId, body) {
       total_amount: amount / 100,
       [locationField]: location,
       [statusField]: "pending",
-      ...(orderShape && !("payment_status" in orderShape)
-        ? {}
-        : { payment_status: "pending" }),
+      payment_status: "pending",
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -718,7 +712,7 @@ async function cancelLocal(payment) {
           "fulfillment_status" in order ? "fulfillment_status" : "status";
         await orders.updateOne(
           { _id: order._id },
-          { $set: { [statusField]: "cancelled", updated_at: new Date() } },
+        { $set: { [statusField]: "cancelled", payment_status: "cancelled", updated_at: new Date() } },
           { session },
         );
       }
@@ -795,6 +789,22 @@ async function cancelPayment(id, userId) {
   }
   return cancelLocal(payment);
 }
+async function confirmPayment(id, userId, confirmed) {
+  let payment = await paymentById(id, userId);
+  if (payment.status !== "pending") return payment;
+  if (payment.method === "cash")
+    throw fail("Pay at the gym to complete this membership.", 409);
+
+  if (payment.mode === "demo") {
+    if (!maya.config().demo || confirmed !== true)
+      throw fail("Confirm your payment before continuing.", 403);
+    return fulfillPaid(id, `demo-${id}`, "demo");
+  }
+
+  payment = await syncPayment(id, userId);
+  if (payment.status !== "pending" || payment.provider_session_id) return payment;
+  return resumePayment(id, userId);
+}
 async function describePayment(payment) {
   const result = {
     payment_id: payment.id,
@@ -829,11 +839,12 @@ async function describePayment(payment) {
   }
   return result;
 }
-async function attachPayment(resource, kind, _session) {
+async function attachPayment(resource, kind, session) {
   if (!resource) return resource;
   const payment = await (await atlas.collection("apex_checkouts")).findOne(
-    { kind, resource_id: resource.id },
+    { kind, resource_id: resource.id ?? resource._id, user_id: resource.user_id },
     {
+      session,
       projection: {
         id: 1,
         status: 1,
@@ -870,6 +881,7 @@ module.exports = {
   resumePayment,
   fulfillPaid,
   syncPayment,
+  confirmPayment,
   cancelPayment,
   describePayment,
   attachPayment,

@@ -21,13 +21,11 @@ function isWalkInPlan(plan) {
 
 async function activeRows(name, sort = { id: 1 }) {
   const documents = await atlasStore.collection(name);
-  const sample = await documents.findOne({}, {
-    projection: { is_active: 1, active: 1, is_available: 1 },
+  const rows = await documents.find({}).sort(sort).toArray();
+  return rows.filter((row) => {
+    const active = row.is_active ?? row.active ?? row.is_available;
+    return active == null || [true, 1, "1", "true"].includes(active);
   });
-  const activeField = ["is_active", "active", "is_available"]
-    .find((field) => sample && Object.hasOwn(sample, field));
-  const filter = activeField ? { [activeField]: 1 } : {};
-  return documents.find(filter).sort(sort).toArray();
 }
 
 async function insertDocument(name, values) {
@@ -41,16 +39,9 @@ async function insertDocument(name, values) {
   });
 }
 
-async function existingFields(name, fields) {
-  const documents = await atlasStore.collection(name);
-  const sample = await documents.findOne({}, {
-    projection: Object.fromEntries(fields.map((field) => [field, 1])),
-  });
-  return sample ? new Set(Object.keys(sample)) : null;
-}
-
 function withoutMongoId(document) {
   const { _id, ...row } = document;
+  row.id ??= _id;
   return row;
 }
 
@@ -200,16 +191,14 @@ router.post("/contact", contactRateLimit, async (req, res) => {
       });
     }
 
-    const storedFields = await existingFields("contact_messages", ["full_name", "name", "subject"]);
-    const nameField = storedFields?.has("name") && !storedFields.has("full_name")
-      ? "name"
-      : "full_name";
     const values = {
-      [nameField]: full_name,
+      full_name,
       email,
       message,
+      subject,
+      status: "new",
+      created_at: new Date(),
     };
-    if (!storedFields || storedFields.has("subject")) values.subject = subject;
     const savedMessage = await insertDocument("contact_messages", values);
     const safeName = emailService.escapeHtml(full_name);
     const safeEmail = emailService.escapeHtml(email);
@@ -316,12 +305,6 @@ router.post("/coach-applications", applicationRateLimit, parseCoachUpload, async
       : null;
     if (certificateAsset) uploaded.push(certificateAsset.public_id);
 
-    const storedFields = await existingFields("coach_applications", [
-      "user_id",
-      "certifications",
-      "cv_url",
-      "certificate_url",
-    ]);
     const values = {
       full_name,
       email: applicantEmail,
@@ -330,16 +313,19 @@ router.post("/coach-applications", applicationRateLimit, parseCoachUpload, async
       experience_years: years,
       introduction,
       status: "pending",
+      user_id: null,
+      certifications,
+      created_at: new Date(),
     };
-    if (!storedFields || storedFields.has("user_id")) values.user_id = null;
-    if (!storedFields || storedFields.has("certifications")) {
-      values.certifications = certifications;
-    }
-    if ((!storedFields || storedFields.has("cv_url")) && cvAsset) {
+    if (cvAsset) {
       values.cv_url = cvAsset.secure_url;
+      values.cv_public_id = cvAsset.public_id;
+      values.cv_format = cvAsset.format;
     }
-    if ((!storedFields || storedFields.has("certificate_url")) && certificateAsset) {
+    if (certificateAsset) {
       values.certificate_url = certificateAsset.secure_url;
+      values.certificate_public_id = certificateAsset.public_id;
+      values.certificate_format = certificateAsset.format;
     }
     const savedApplication = await insertDocument("coach_applications", values);
     saved = true;

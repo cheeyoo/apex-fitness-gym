@@ -31,6 +31,7 @@ import PaymentReturnPage from "./pages/PaymentReturnPage";
 import FaqChatWidget from "./components/FaqChatWidget";
 import "./index.css";
 const AdminAttendancePage = lazy(() => import("./pages/AdminAttendancePage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 function Layout() {
   return (
     <>
@@ -51,6 +52,7 @@ function Layout() {
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/shop/:id" element={<ProductPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/admin" element={<AuthGate><Suspense fallback={<div className="page-shell">Loading staff workspace…</div>}><AdminPage /></Suspense></AuthGate>} />
         <Route
           path="/payment/return"
           element={

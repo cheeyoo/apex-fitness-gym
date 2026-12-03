@@ -93,15 +93,17 @@ async function ensureIndexes() {
 
   const counters = database.collection("apex_counters");
   for (const name of numericIdCollections) {
-    const [last] = await database
-      .collection(name)
-      .find({}, { projection: { _id: 1 } })
-      .sort({ _id: -1 })
-      .limit(1)
-      .toArray();
+    const documents = database.collection(name);
+    const [[lastMongoId], [lastLegacyId]] = await Promise.all([
+      documents.find({ _id: { $type: "number" } }, { projection: { _id: 1 } })
+        .sort({ _id: -1 }).limit(1).toArray(),
+      documents.find({ id: { $type: "number" } }, { projection: { id: 1 } })
+        .sort({ id: -1 }).limit(1).toArray(),
+    ]);
+    const sequence = Math.max(0, Number(lastMongoId?._id) || 0, Number(lastLegacyId?.id) || 0);
     await counters.updateOne(
       { _id: name },
-      { $max: { sequence: Number(last?._id) || 0 } },
+      { $max: { sequence } },
       { upsert: true },
     );
   }

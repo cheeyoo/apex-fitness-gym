@@ -4,6 +4,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const atlas = require("../utils/atlasStore");
 const mongo = require("../config/mongo");
+const maya = require("../utils/maya");
 const checkout = require("../utils/checkouts");
 const { digest, LOCKOUT_MS } = require("../utils/authSessions");
 const { createMemoryAtlas } = require("../test-support/atlasMemory");
@@ -108,6 +109,64 @@ test("login, cookie refresh, protected account and logout work through the real 
   assert.equal((await request("/auth/me", { headers: { Authorization: `Bearer ${token}` } })).status, 401);
 });
 
+test("demo payment confirmation requires the owner and explicit confirmation", async t => {
+  const paymentId = "qa-demo-payment";
+  const { request, state } = await fixture(t, {
+    apex_checkouts: [{
+      _id: paymentId, id: paymentId, user_id: 7, kind: "order",
+      resource_id: 1, method: "gcash", mode: "demo", status: "pending",
+      amount_centavos: 2500,
+    }],
+  });
+
+  const missingConfirmation = await request(`/payments/${paymentId}/confirm`, {
+    method: "POST", user: 7, body: {},
+  });
+  assert.equal(missingConfirmation.status, 403);
+  assert.equal(state.apex_checkouts[0].status, "pending");
+
+  const wrongOwner = await request(`/payments/${paymentId}/confirm`, {
+    method: "POST", user: 99, body: { confirmed: true },
+  });
+  assert.equal(wrongOwner.status, 404);
+  assert.equal(state.apex_checkouts[0].status, "pending");
+
+  const confirmed = await request(`/payments/${paymentId}/confirm`, {
+    method: "POST", user: 7, body: { confirmed: true },
+  });
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.status, "paid");
+  assert.equal(state.apex_checkouts[0].status, "paid");
+});
+
+test("live payment confirmation relies on Maya instead of the caller assertion", async t => {
+  const paymentId = "qa-live-payment";
+  const { request, state } = await fixture(t, {
+    apex_checkouts: [{
+      _id: paymentId, id: paymentId, user_id: 7, kind: "order",
+      resource_id: 1, method: "maya", mode: "sandbox", status: "pending",
+      amount_centavos: 2500, provider_session_id: "provider-checkout",
+    }],
+  });
+  t.mock.method(maya, "config", () => ({
+    mode: "sandbox", demo: false, available: true,
+  }));
+  t.mock.method(maya, "getSession", async () => ({
+    id: "provider-checkout",
+    requestReferenceNumber: paymentId,
+    amount: 25,
+    currency: "PHP",
+    paymentStatus: "PAYMENT_PENDING",
+  }));
+
+  const response = await request(`/payments/${paymentId}/confirm`, {
+    method: "POST", user: 7, body: { confirmed: true },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.status, "pending");
+  assert.equal(state.apex_checkouts[0].status, "pending");
+});
+
 test("checkout cannot reserve inventory for a closed branch", async t => {
   const { state } = await fixture(t);
   await assert.rejects(checkout.createOrder(7, { items: [{ product_id: 1, quantity: 2 }], location_id: 2, payment_method: "maya", idempotency_key: "closed-branch-001" }), { status: 400 });
@@ -141,4 +200,109 @@ test("a physical-card request stays single after retries and concurrent submissi
   assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);
   assert.equal(state.physical_card_requests.length, 1);
   assert.equal((await request("/member/physical-card-requests", options)).status, 409);
+});
+
+test("mixed legacy membership and attendance records preserve each row's dates and branch", async t => {
+  t.mock.method(Date, "now", () => Date.parse("2026-12-03T03:00:00Z"));
+  const { request } = await fixture(t, {
+    memberships: [
+      { id: 1, user_id: 7, plan_id: 1, status: "expired", start_date: "2020-01-01", end_date: "2020-01-31" },
+      { id: 2, user_id: 7, plan_id: 1, status: "active", starts_at: "2026-12-01", expires_at: "2026-12-31" },
+    ],
+    attendance: [
+      { id: 1, user_id: 7, check_in_time: "2026-12-01 17:00:00", location_id: 1 },
+      { id: 2, user_id: 7, checked_in_at: "2026-12-02T17:00:00Z", branch_id: 1 },
+    ],
+  });
+  const member = (await request("/member/membership", { user: 7 })).body.membership;
+  assert.equal(member.start_date, "2026-12-01");
+  assert.equal(member.end_date, "2026-12-31");
+  const history = (await request("/member/attendance", { user: 7 })).body;
+  assert.equal(history.streak, 2);
+  assert.equal(history.this_month, 2);
+  assert.equal(history.attendance[0].check_in_time, "2026-12-02T17:00:00.000Z");
+  assert.ok(history.attendance.every(row => row.branch_name === "Open branch"));
+});
+
+test("coach requests preserve schedule and pending status after sparse legacy records", async t => {
+  const { state, request } = await fixture(t, {
+    coaches: [{ id: 1, full_name: "Coach", is_active: 1 }],
+    coach_requests: [{ id: 1, user_id: 99, coach_id: 1, notes: "Legacy goal" }],
+  });
+  const body = { coach_id: 1, goal: " Build strength ", preferred_schedule: " Friday afternoon " };
+  assert.equal((await request("/member/coach-requests", { user: 7, method: "POST", body })).status, 201);
+  const saved = state.coach_requests.find(row => row.user_id === 7);
+  assert.equal(saved.goal, "Build strength");
+  assert.equal(saved.preferred_schedule, "Friday afternoon");
+  assert.equal(saved.status, "pending");
+  assert.equal(saved.membership_id, 1);
+  assert.equal((await request("/member/coach-requests", { user: 7, method: "POST", body })).status, 409);
+  assert.equal((await request("/member/coach-requests", { user: 7, method: "POST", body: { ...body, preferred_schedule: {} } })).status, 400);
+});
+
+test("physical-card delivery and account-scoped history work alongside legacy pickup records", async t => {
+  const { state, request } = await fixture(t, {
+    physical_card_requests: [
+      { id: 1, user_id: 99, membership_id: 99, branch_id: 1, status: "completed", note: "Other account" },
+      { id: 2, user_id: 7, membership_id: 1, branch_id: 1, status: "completed", note: "Legacy pickup" },
+    ],
+  });
+  assert.equal((await request("/member/physical-card-requests")).status, 401);
+  const submitted = await request("/member/physical-card-requests", {
+    user: 7, method: "POST",
+    body: { membership_id: 1, delivery_method: "delivery", address: " 123 Main Street ", notes: " Call on arrival " },
+  });
+  assert.equal(submitted.status, 201);
+  const saved = state.physical_card_requests.find(row => row.id === submitted.body.request_id);
+  assert.equal(saved.address, "123 Main Street");
+  assert.equal(saved.notes, "Call on arrival");
+  assert.equal(saved.status, "pending");
+  const history = (await request("/member/physical-card-requests", { user: 7 })).body.requests;
+  assert.equal(history.length, 2);
+  assert.ok(history.every(row => row.user_id === 7));
+  assert.equal(history[0].delivery_method, "delivery");
+  assert.equal(history[1].delivery_method, "pickup");
+  assert.equal(history[1].branch_name, "Open branch");
+  assert.equal(history[1].notes, "Legacy pickup");
+});
+
+test("cards ready for collection or already shipped cannot be requested twice", async t => {
+  const { state, request } = await fixture(t, {
+    physical_card_requests: [{ id: 1, user_id: 7, membership_id: 1, status: "ready" }],
+  });
+  for (const status of ["ready", "shipped"]) {
+    state.physical_card_requests[0].status = status;
+    assert.equal((await request("/member/physical-card-requests", {
+      user: 7, method: "POST", body: { membership_id: 1, delivery_method: "pickup", location_id: 1 },
+    })).status, 409);
+  }
+  assert.equal(state.physical_card_requests.length, 1);
+});
+
+test("orders using only Mongo IDs retain payment status and cancelled orders release stock", async t => {
+  const { state, request } = await fixture(t, {
+    orders: [{ _id: 2, user_id: 7, total_amount: 50, status: "pending", location_id: 1 }],
+    apex_checkouts: [{ _id: "legacy-checkout", id: "legacy-checkout", user_id: 7, kind: "order", resource_id: 2, status: "pending", mode: "demo", method: "maya" }],
+  });
+  const history = (await request("/orders", { user: 7 })).body.orders;
+  assert.equal(history[0].id, 2);
+  assert.equal(history[0].payment_id, "legacy-checkout");
+  const payment = await checkout.createOrder(7, {
+    items: [{ product_id: 1, quantity: 2 }], location_id: 1, payment_method: "maya", idempotency_key: "legacy-order-001",
+  });
+  const order = state.orders.find(row => row.id === payment.resource_id);
+  assert.equal(order.payment_status, "pending");
+  await checkout.cancelPayment(payment.id, 7);
+  assert.equal(order.payment_status, "cancelled");
+  assert.equal(state.products[0].stock, 10);
+});
+
+test("legacy membership records do not suppress verification metadata on new subscriptions", async t => {
+  const { state } = await fixture(t, {
+    memberships: [{ id: 1, user_id: 99, plan_id: 1, status: "active", start_date: "2020-01-01", end_date: "2099-12-31" }],
+  });
+  const payment = await checkout.createMembership(7, { plan_id: 1, payment_method: "maya", idempotency_key: "legacy-member-001" });
+  const member = state.memberships.find(row => row.id === payment.resource_id);
+  assert.equal(member.student_verification, "not_required");
+  assert.match(member.qr_token, /^[a-f0-9]{64}$/);
 });

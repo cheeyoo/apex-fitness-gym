@@ -506,13 +506,14 @@ test("AI FAQ route validates messages and handles provider responses without exp
   });
   delete process.env.GEMINI_API_KEY;
   delete process.env.GEMINI_MODEL;
-  assert.equal((await request("/faq-chat", {
+  const unconfigured = await request("/faq-chat", {
     method: "POST",
     user: null,
     body: { messages: [{ role: "user", text: "What plans are available?" }] },
-  })).status, 503);
+  });
+  assert.equal(unconfigured.status, 503);
+  assert.match(unconfigured.body.message, /not configured/);
   process.env.GEMINI_API_KEY = "test-api-key";
-  process.env.GEMINI_MODEL = "test-model";
   let outbound;
   const actualFetch = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url, options) => {
@@ -531,13 +532,15 @@ test("AI FAQ route validates messages and handles provider responses without exp
   });
   assert.equal(response.status, 200);
   assert.equal(response.body.answer, "Please contact the gym for current plans.");
-  assert.match(outbound.url, /test-model:generateContent$/);
+  assert.match(outbound.url, /gemini-3\.5-flash-lite:generateContent$/);
   assert.equal(outbound.options.headers["x-goog-api-key"], "test-api-key");
   const prompt = JSON.parse(outbound.options.body).systemInstruction.parts[0].text;
   assert.match(prompt, /Monthly/);
   assert.match(prompt, /walkInRates/);
   assert.match(prompt, /"name":"Walk-in"/);
   assert.match(prompt, /paid for at gym reception/);
+  assert.match(prompt, /renewal is available after the current membership term expires/);
+  assert.match(prompt, /Respond warmly to greetings/);
   assert.match(prompt, /Do not claim to make bookings/);
   assert.doesNotMatch(outbound.options.body, /test-api-key/);
   assert.equal((await request("/faq-chat", {

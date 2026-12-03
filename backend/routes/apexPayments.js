@@ -85,18 +85,10 @@ router.post(
   route((req) => checkout.cancelPayment(req.params.id, req.user.id)),
 );
 router.post(
-  "/:id/demo-complete",
-  route(async (req) => {
-    if (!maya.config().demo || req.body?.confirmed !== true)
-      throw checkout.fail(
-        "Confirm your payment before continuing.",
-        403,
-      );
-    const payment = await checkout.paymentById(req.params.id, req.user.id);
-    if (payment.mode !== "demo" || payment.method === "cash")
-      throw checkout.fail("This checkout cannot be confirmed here. Continue through its payment method.", 403);
-    return checkout.fulfillPaid(payment.id, `demo-${payment.id}`, "demo");
-  }),
+  "/:id/confirm",
+  route((req) =>
+    checkout.confirmPayment(req.params.id, req.user.id, req.body?.confirmed),
+  ),
 );
 
 module.exports = router;

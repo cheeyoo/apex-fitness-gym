@@ -14,7 +14,7 @@ import StudentProofField from "../components/StudentProofField";
 import { isStudentPlan } from "../data/membership";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import api from "../services/api";
-import { paymentRecoveryPath } from "../utils/checkout";
+import { checkoutKey, forgetCheckout, paymentRecoveryPath } from "../utils/checkout";
 
 export default function RenewalPage() {
   const { data, loading, error: loadError, reload } = useMember("/member/membership");
@@ -29,7 +29,6 @@ export default function RenewalPage() {
   const [confirming, setConfirming] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState("");
-  const requestKey = useRef(crypto.randomUUID());
   const submitting = useRef(false);
   const days = Number(m?.duration_days || 30);
   const student = isStudentPlan(m);
@@ -54,8 +53,9 @@ export default function RenewalPage() {
         duration_days: days,
         payment_method: paymentMethod,
         student_proof: student ? studentProof : undefined,
-        idempotency_key: requestKey.current,
+        idempotency_key: checkoutKey("renewal", JSON.stringify({ membership_id: m.id, payment_method: paymentMethod })),
       });
+      forgetCheckout("renewal");
       setSubmitted(true);
       setStudentProof(null);
       setCheckoutUrl(renewal.checkout_url || "");
@@ -68,6 +68,7 @@ export default function RenewalPage() {
     } catch (err) {
       const recovery = paymentRecoveryPath(err);
       if (recovery) {
+        forgetCheckout("renewal");
         setSubmitted(true);
         setCheckoutUrl(recovery);
         setStudentProof(null);

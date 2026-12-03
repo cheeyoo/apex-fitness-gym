@@ -3,11 +3,190 @@ const jwt = require("jsonwebtoken");
 const auth = require("../middleware/auth");
 const requireAdmin = require("../middleware/requireAdmin");
 const atlasStore = require("../utils/atlasStore");
+const checkout = require("../utils/checkouts");
 const { manilaDate } = require("../utils/membershipPolicy");
 
 const router = express.Router();
 router.use(auth, requireAdmin);
 let attendanceGuardIndexPromise;
+
+const workflowRules = {
+  "coach-requests": {
+    collection: "coach_requests",
+    transitions: { pending: ["approved", "rejected"], approved: ["completed", "cancelled"] },
+  },
+  "physical-card-requests": {
+    collection: "physical_card_requests",
+    transitions: {
+      pending: ["processing", "cancelled"], requested: ["processing", "cancelled"],
+      approved: ["processing", "ready", "shipped", "cancelled"],
+      processing: ["ready", "shipped", "cancelled"], ready: ["completed"], shipped: ["completed"],
+    },
+  },
+  "contact-messages": {
+    collection: "contact_messages",
+    defaultStatus: "new",
+    transitions: { new: ["resolved"], resolved: ["new"] },
+  },
+  "coach-applications": {
+    collection: "coach_applications",
+    transitions: { pending: ["approved", "rejected"] },
+  },
+};
+
+function recordId(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function idFilter(id) {
+  return { $or: [{ _id: id }, { id }] };
+}
+
+function fail(message, status = 409) {
+  return Object.assign(new Error(message), { status });
+}
+
+function respondError(res, error, message) {
+  if (!error.status) console.error(message, error.message);
+  return res.status(error.status || 500).json({ message: error.status ? error.message : message });
+}
+
+function cleanRow(row) {
+  const { _id, ...result } = row;
+  return { ...result, id: row.id ?? _id };
+}
+
+router.get("/workspace", async (_req, res) => {
+  try {
+    const names = ["orders", "coach_requests", "physical_card_requests", "contact_messages", "coach_applications", "attendance"];
+    const entries = await Promise.all(names.map(async (name) => {
+      const rows = await (await atlasStore.collection(name)).find({}).sort({ id: -1, _id: -1 }).limit(100).toArray();
+      return [name, rows.map(cleanRow)];
+    }));
+    const result = Object.fromEntries(entries);
+    result.pending_payments = (await (await atlasStore.collection("apex_checkouts"))
+      .find({ kind: "membership", method: "cash", status: "pending" }, {
+        projection: { id: 1, _id: 1, user_id: 1, resource_id: 1, amount_centavos: 1, method: 1, mode: 1, status: 1, created_at: 1 },
+      }).sort({ created_at: -1 }).limit(100).toArray()).map(cleanRow);
+    const allRows = [...Object.values(result).flat()];
+    const userIds = [...new Set(allRows.map((row) => row.user_id).filter((id) => id != null))];
+    const orderIds = result.orders.map((row) => row.id);
+    const [users, locations, coaches, items, payments, memberships, plans] = await Promise.all([
+      (await atlasStore.collection("users")).find({ $or: [{ _id: { $in: userIds } }, { id: { $in: userIds } }] }, { projection: { _id: 1, id: 1, full_name: 1, email: 1 } }).toArray(),
+      (await atlasStore.collection("locations")).find({}).toArray(),
+      (await atlasStore.collection("coaches")).find({}).toArray(),
+      (await atlasStore.collection("order_items")).find({ order_id: { $in: orderIds } }).toArray(),
+      (await atlasStore.collection("apex_checkouts")).find({ kind: "order", resource_id: { $in: orderIds } }, { projection: { resource_id: 1, status: 1, method: 1, mode: 1 } }).toArray(),
+      (await atlasStore.collection("memberships")).find({ $or: [{ _id: { $in: result.pending_payments.map((row) => row.resource_id) } }, { id: { $in: result.pending_payments.map((row) => row.resource_id) } }] }).toArray(),
+      (await atlasStore.collection("plans")).find({}).toArray(),
+    ]);
+    const lookup = (rows, id) => rows.find((row) => String(row.id ?? row._id) === String(id));
+    for (const row of allRows) {
+      const user = lookup(users, row.user_id);
+      const location = lookup(locations, row.location_id ?? row.branch_id);
+      const coach = lookup(coaches, row.coach_id);
+      row.full_name ??= row.name ?? user?.full_name;
+      row.email ??= user?.email;
+      row.branch_name = location?.branch_name ?? location?.name;
+      row.coach_name = coach?.full_name ?? coach?.name;
+    }
+    for (const order of result.orders) {
+      const payment = payments.find((row) => row.resource_id === order.id);
+      order.payment_status = payment?.status ?? order.payment_status ?? (order.status === "paid" ? "paid" : "pending");
+      order.payment_method = payment?.method ?? order.payment_method;
+      order.payment_mode = payment?.mode ?? order.payment_mode;
+      order.fulfillment_status ??= order.status === "paid" ? "pending" : order.status;
+      order.total_amount ??= order.total;
+      order.items = items.filter((item) => item.order_id === order.id).map(cleanRow);
+    }
+    for (const payment of result.pending_payments) {
+      const membership = lookup(memberships, payment.resource_id);
+      payment.plan_name = lookup(plans, membership?.plan_id)?.name;
+    }
+    for (const inquiry of result.contact_messages) inquiry.status ??= "new";
+    return res.json(result);
+  } catch (error) {
+    return respondError(res, error, "Could not load the staff workspace.");
+  }
+});
+
+router.post("/payments/:id/confirm-cash", async (req, res) => {
+  const id = req.params.id;
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || req.body?.confirmed !== true)
+    return res.status(400).json({ message: "Confirm that the full cash payment was received." });
+  try {
+    const payment = await checkout.paymentById(id, null);
+    if (payment.method !== "cash" || payment.kind !== "membership")
+      throw fail("Only cash membership payments can be confirmed by staff.");
+    const paid = await checkout.fulfillPaid(payment.id, `cash-staff-${req.user.id}-${payment.id}`, payment.mode);
+    return res.json({ message: "Cash payment confirmed and membership activated.", payment: { id: paid.id, status: paid.status, resource_id: paid.resource_id } });
+  } catch (error) {
+    return respondError(res, error, "Could not confirm the cash payment.");
+  }
+});
+
+router.patch("/orders/:id/status", async (req, res) => {
+  const id = recordId(req.params.id);
+  const status = req.body?.status;
+  if (!id || !["ready", "picked_up"].includes(status))
+    return res.status(400).json({ message: "Choose a valid order and pickup status." });
+  try {
+    const updated = await atlasStore.withTransaction(async ({ database, session }) => {
+      const orders = database.collection("orders");
+      const order = await orders.findOne(idFilter(id), { session });
+      if (!order) throw fail("Order not found.", 404);
+      const payment = await database.collection("apex_checkouts").findOne({ kind: "order", resource_id: id }, { session });
+      const paymentStatus = payment?.status ?? order.payment_status ?? (order.status === "paid" ? "paid" : "pending");
+      if (paymentStatus !== "paid") throw fail("The order must be paid before staff can prepare or release it.");
+      const field = Object.hasOwn(order, "fulfillment_status") ? "fulfillment_status" : "status";
+      const current = order[field] === "paid" ? "pending" : order[field];
+      if (current === status) return cleanRow(order);
+      const allowed = { pending: ["ready"], processing: ["ready"], ready: ["picked_up"], ready_for_pickup: ["picked_up"] };
+      if (!allowed[current]?.includes(status)) throw fail("This order cannot move to that pickup status. Refresh the workspace.");
+      const values = { [field]: status, updated_at: new Date(), updated_by: req.user.id };
+      if (status === "picked_up") values.picked_up_at = new Date();
+      const result = await orders.updateOne({ _id: order._id, [field]: order[field] }, { $set: values }, { session });
+      if (!result.matchedCount) throw fail("The order changed. Refresh the workspace.");
+      return cleanRow({ ...order, ...values });
+    });
+    return res.json({ message: "Order pickup status updated.", order: updated });
+  } catch (error) {
+    return respondError(res, error, "Could not update the order.");
+  }
+});
+
+for (const [path, rule] of Object.entries(workflowRules)) {
+  router.patch(`/${path}/:id/status`, async (req, res) => {
+    const id = recordId(req.params.id);
+    const status = req.body?.status;
+    const notes = req.body?.staff_notes;
+    if (!id || typeof status !== "string" || !Object.values(rule.transitions).flat().includes(status) ||
+        (notes !== undefined && (typeof notes !== "string" || notes.length > 2000)))
+      return res.status(400).json({ message: "Choose a valid status and keep staff notes under 2000 characters." });
+    try {
+      const record = await atlasStore.withTransaction(async ({ database, session }) => {
+        const collection = database.collection(rule.collection);
+        const row = await collection.findOne(idFilter(id), { session });
+        if (!row) throw fail("Request not found.", 404);
+        const current = row.status ?? rule.defaultStatus ?? "pending";
+        if (current === status) return cleanRow(row);
+        if (!rule.transitions[current]?.includes(status)) throw fail("This request cannot move to that status. Refresh the workspace.");
+        if (path === "physical-card-requests" &&
+            ((status === "shipped" && row.delivery_method !== "delivery") || (status === "ready" && row.delivery_method === "delivery")))
+          throw fail("Choose a status that matches the card's pickup or delivery method.");
+        const values = { status, updated_at: new Date(), updated_by: req.user.id };
+        if (notes !== undefined) values.staff_notes = notes.trim();
+        const result = await collection.updateOne({ _id: row._id, status: row.status ?? null }, { $set: values }, { session });
+        if (!result.matchedCount) throw fail("The request changed. Refresh the workspace.");
+        return cleanRow({ ...row, ...values });
+      });
+      return res.json({ message: "Request status updated.", request: record });
+    } catch (error) {
+      return respondError(res, error, "Could not update the request.");
+    }
+  });
+}
 
 function qrSecret() {
   const secret = process.env.QR_SIGNING_SECRET;

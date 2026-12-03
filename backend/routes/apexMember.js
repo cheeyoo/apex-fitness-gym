@@ -21,8 +21,7 @@ const field = (document, ...names) => names.find((name) => document?.[name] !== 
 const hasField = (document, name) => Object.prototype.hasOwnProperty.call(document || {}, name);
 const sessionOptions = (session) => (session ? { session } : {});
 const sortIdDescending = (left, right) => Number(idOf(right)) - Number(idOf(left));
-const fieldFromRows = (rows, ...names) =>
-  names.find((name) => rows.some((row) => hasField(row, name))) || null;
+const firstValue = (document, ...names) => names.map((name) => document?.[name]).find((value) => value != null);
 
 async function findById(collection, id, options = {}) {
   return (
@@ -40,11 +39,6 @@ async function membership(user_id, session) {
     .toArray();
   if (!rows.length) return null;
 
-  const memberFields = [
-    ...new Set(rows.flatMap((row) => Object.keys(row).filter((key) => key !== "_id"))),
-  ];
-  const start = fieldFromRows(rows, "start_date", "starts_at", "start_at");
-  const end = fieldFromRows(rows, "end_date", "expires_at", "end_at");
   const order = { active: 0, pending: 1, expired: 2, cancelled: 3 };
   rows.sort(
     (left, right) =>
@@ -69,16 +63,13 @@ async function membership(user_id, session) {
     const source = field(plan, ...candidates);
     if (source) result[output] = plan[source];
   }
-  if (start) result.start_date = current[start];
-  if (end) result.end_date = current[end];
+  result.start_date = firstValue(current, "start_date", "starts_at", "start_at") ?? null;
+  result.end_date = firstValue(current, "end_date", "expires_at", "end_at") ?? null;
   result.can_renew =
     current.status === "expired" &&
     (!field(plan, "is_active", "active") ||
       Number(plan[field(plan, "is_active", "active")]) === 1) &&
     !isWalkInPlan({ category: plan.category, code: plan.code, name: plan.name });
-  for (const key of memberFields) {
-    if (result[key] === undefined && current[key] !== undefined) result[key] = current[key];
-  }
   return result;
 }
 
@@ -86,11 +77,10 @@ async function attendance(user_id) {
   const visitsCollection = await atlasStore.collection("attendance");
   const locations = await atlasStore.collection("locations");
   const visits = await visitsCollection.find({ user_id }).toArray();
-  const timeField = fieldFromRows(visits, "check_in_time", "checked_in_at", "checkin_time");
-  const locationField = fieldFromRows(visits, "location_id", "branch_id");
+  const visitTime = (visit) => utcDate(firstValue(visit, "check_in_time", "checked_in_at", "checkin_time"));
   visits.sort((left, right) => {
-    const leftTime = timeField ? utcDate(left[timeField])?.getTime() : NaN;
-    const rightTime = timeField ? utcDate(right[timeField])?.getTime() : NaN;
+    const leftTime = visitTime(left)?.getTime();
+    const rightTime = visitTime(right)?.getTime();
     if (Number.isFinite(leftTime) && Number.isFinite(rightTime)) return rightTime - leftTime;
     return sortIdDescending(left, right);
   });
@@ -98,9 +88,10 @@ async function attendance(user_id) {
   const result = [];
   for (const visit of visits) {
     const item = publicDocument(visit);
-    if (timeField) item.check_in_time = utcDate(visit[timeField])?.toISOString() || null;
-    if (locationField) {
-      const location = await findById(locations, visit[locationField]);
+    item.check_in_time = visitTime(visit)?.toISOString() || null;
+    const locationId = firstValue(visit, "location_id", "branch_id");
+    if (locationId != null) {
+      const location = await findById(locations, locationId);
       const branch = field(location, "branch_name", "name");
       if (branch) item.branch_name = location[branch];
     }
@@ -119,6 +110,7 @@ async function coachRequests(user_id) {
   const result = [];
   for (const request of requests) {
     const item = publicDocument(request);
+    item.goal = firstValue(request, "goal", "notes") || "";
     const coach = await findById(coaches, request.coach_id);
     const name = field(coach, "full_name", "name");
     if (name) item.coach_name = coach[name];
@@ -282,9 +274,12 @@ router.get("/coach-requests", async (req, res) => {
 router.post("/coach-requests", async (req, res) => {
   try {
     const coach_id = Number(req.body.coach_id);
-    const goal = String(req.body.goal || "").trim().slice(0, 500);
-    const preferred_schedule = String(req.body.preferred_schedule || "").trim().slice(0, 200);
-    if (!Number.isSafeInteger(coach_id) || coach_id < 1 || !preferred_schedule) {
+    if ((req.body.goal != null && typeof req.body.goal !== "string") || typeof req.body.preferred_schedule !== "string") {
+      return res.status(400).json({ message: "Enter your goal and preferred schedule as text." });
+    }
+    const goal = (req.body.goal || "").trim();
+    const preferred_schedule = req.body.preferred_schedule.trim();
+    if (!Number.isSafeInteger(coach_id) || coach_id < 1 || !preferred_schedule || preferred_schedule.length > 200 || goal.length > 500) {
       return res.status(400).json({ message: "Choose a coach and preferred schedule." });
     }
 
@@ -315,25 +310,15 @@ router.post("/coach-requests", async (req, res) => {
       }
 
       const currentMembership = await membership(req.user.id, session);
-      const sample = await requestsCollection.findOne({}, { session });
       const values = {
         user_id: req.user.id,
         coach_id,
+        goal,
+        preferred_schedule,
+        status: "pending",
+        membership_id: currentMembership?.id ?? null,
+        created_at: new Date(),
       };
-      const goalField = hasField(sample, "goal")
-        ? "goal"
-        : hasField(sample, "notes")
-          ? "notes"
-          : sample
-            ? null
-            : "goal";
-      if (goalField) values[goalField] = goal;
-      if (!sample || hasField(sample, "preferred_schedule"))
-        values.preferred_schedule = preferred_schedule;
-      if (!sample || hasField(sample, "status")) values.status = "pending";
-      if (!sample || hasField(sample, "membership_id"))
-        values.membership_id = currentMembership?.id ?? null;
-      if (!sample || hasField(sample, "created_at")) values.created_at = new Date();
       const id = await atlasStore.nextId("coach_requests", session);
       await requestsCollection.insertOne({ _id: id, id, ...values }, { session });
     });
@@ -390,6 +375,29 @@ function submitMembership(renewal = false) {
 router.post("/memberships", submitMembership());
 router.post("/renew", submitMembership(true));
 
+router.get("/physical-card-requests", async (req, res) => {
+  try {
+    const rows = await (await atlasStore.collection("physical_card_requests"))
+      .find({ user_id: req.user.id }).sort({ _id: -1 }).toArray();
+    const locations = await atlasStore.collection("locations");
+    const requests = await Promise.all(rows.map(async (row) => {
+      const locationId = firstValue(row, "location_id", "branch_id");
+      const location = locationId == null ? null : await findById(locations, locationId);
+      return {
+        ...publicDocument(row),
+        delivery_method: row.delivery_method || (row.address ? "delivery" : "pickup"),
+        location_id: locationId ?? null,
+        branch_name: firstValue(location, "branch_name", "name") ?? null,
+        notes: firstValue(row, "notes", "note") || "",
+      };
+    }));
+    return res.json({ requests });
+  } catch (error) {
+    console.error("card request history", error.message);
+    return res.status(503).json({ message: "Card requests are temporarily unavailable. Please try again." });
+  }
+});
+
 router.post("/physical-card-requests", async (req, res) => {
   try {
     const current = await membership(req.user.id);
@@ -402,7 +410,12 @@ router.post("/physical-card-requests", async (req, res) => {
     }
 
     const method = req.body.delivery_method || "pickup";
-    const address = String(req.body.address || "").trim();
+    if ((req.body.address != null && typeof req.body.address !== "string") ||
+        (req.body.notes != null && typeof req.body.notes !== "string")) {
+      return res.status(400).json({ message: "Enter your address and notes as text." });
+    }
+    const address = (req.body.address || "").trim();
+    const notes = (req.body.notes || "").trim();
     const locationId = Number(req.body.location_id);
     if (!["pickup", "delivery"].includes(method))
       return res.status(400).json({ message: "Choose pickup or delivery." });
@@ -410,6 +423,8 @@ router.post("/physical-card-requests", async (req, res) => {
       return res.status(400).json({
         message: "Enter a delivery address of at most 500 characters.",
       });
+    if (notes.length > 350)
+      return res.status(400).json({ message: "Card request notes must be at most 350 characters." });
 
     const locations = await atlasStore.collection("locations");
     if (method === "pickup") {
@@ -421,38 +436,17 @@ router.post("/physical-card-requests", async (req, res) => {
         return res.status(400).json({ message: "Choose an available pickup branch." });
     }
 
-    const cards = await atlasStore.collection("physical_card_requests");
-    const sample = await cards.findOne({});
-    const supportsDelivery =
-      !sample || (hasField(sample, "delivery_method") && hasField(sample, "address"));
-    if (method === "delivery" && !supportsDelivery) {
-      return res.status(422).json({
-        message: "Delivery is not available. Please choose branch pickup.",
-      });
-    }
-
     const values = {
       user_id: req.user.id,
       membership_id: current.id,
+      delivery_method: method,
+      address: method === "delivery" ? address : null,
+      notes,
+      fee: 150,
+      status: "pending",
+      created_at: new Date(),
+      location_id: method === "pickup" ? locationId : null,
     };
-    if (!sample || hasField(sample, "delivery_method"))
-      values.delivery_method = method;
-    if (!sample || hasField(sample, "address"))
-      values.address = method === "delivery" ? address : null;
-    const noteField = hasField(sample, "note")
-      ? "note"
-      : hasField(sample, "notes")
-        ? "notes"
-        : sample
-          ? null
-          : "notes";
-    if (noteField) values[noteField] = String(req.body.notes || "").slice(0, 350);
-    if (!sample || hasField(sample, "fee")) values.fee = 150;
-    if (!sample || hasField(sample, "status"))
-      values.status = sample?.status === "requested" ? "requested" : "pending";
-    if (!sample || hasField(sample, "created_at")) values.created_at = new Date();
-    const branch = field(sample, "location_id", "branch_id") || (!sample ? "location_id" : null);
-    if (branch) values[branch] = method === "pickup" ? locationId : null;
     const id = await atlasStore.withTransaction(async ({ database, session }) => {
       await database.collection("users").updateOne(
         { _id: req.user.id },
@@ -463,7 +457,7 @@ router.post("/physical-card-requests", async (req, res) => {
       const existing = await requests.findOne({
         user_id: req.user.id,
         membership_id: current.id,
-        status: { $in: ["pending", "requested", "processing", "approved"] },
+        status: { $in: ["pending", "requested", "processing", "approved", "ready", "shipped"] },
       }, { session });
       if (existing) throw Object.assign(new Error("You already have a physical-card request in progress. Contact the gym to update it."), { status: 409 });
       const requestId = await atlasStore.nextId("physical_card_requests", session);

@@ -16,7 +16,7 @@ import {
 import { usePublic } from "../services/usePublic";
 import { useAuth } from "../context/useAuth";
 import api from "../services/api";
-import { paymentRecoveryPath } from "../utils/checkout";
+import { checkoutKey, forgetCheckout, paymentRecoveryPath } from "../utils/checkout";
 import PaymentMethod from "../components/PaymentMethod";
 import StudentProofField from "../components/StudentProofField";
 import { isStudentPlan } from "../data/membership";
@@ -51,7 +51,6 @@ export default function JoinPage() {
   const [onlineAvailable, setOnlineAvailable] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState("");
-  const requestKey = useRef(crypto.randomUUID());
   const [coachMode, setCoachMode] = useState("independent");
   const [coachId, setCoachId] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -119,6 +118,7 @@ export default function JoinPage() {
           );
         }
       }
+      let accountId = user?.id;
       if (!user) {
         if (!form.full_name.trim() || !form.phone.trim())
           throw Error("Please enter your full name and phone number.");
@@ -132,6 +132,7 @@ export default function JoinPage() {
           phone: form.phone.trim(),
           password: form.password,
         });
+        accountId = account.user?.id;
         if (!account.token)
           throw Error(
             "Your account was created. Please sign in before submitting your membership request.",
@@ -142,8 +143,9 @@ export default function JoinPage() {
         plan_id: Number(plan.id),
         payment_method: paymentMethod,
         student_proof: studentOnly ? studentProof : undefined,
-        idempotency_key: requestKey.current,
+        idempotency_key: checkoutKey("membership", JSON.stringify({ user_id: accountId, plan_id: plan.id, payment_method: paymentMethod })),
       });
+      forgetCheckout("membership");
       setSubmitted(true);
       setCheckoutUrl(booking.checkout_url || "");
       setStudentProof(null);
@@ -179,6 +181,7 @@ export default function JoinPage() {
     } catch (err) {
       const recovery = paymentRecoveryPath(err);
       if (recovery) {
+        forgetCheckout("membership");
         setSubmitted(true);
         setCheckoutUrl(recovery);
         setStudentProof(null);

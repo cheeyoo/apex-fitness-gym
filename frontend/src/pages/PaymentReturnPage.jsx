@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { PageHeading, Feedback } from "../components/Shared";
 import { getError } from "../utils/errors";
 import ConfirmationDialog from "../components/ConfirmationDialog";
@@ -87,11 +87,24 @@ function PaymentResult({ paymentId }) {
     }
   }
   async function confirmCheckout() {
-    if (await updatePayment("demo-complete", { confirmed: true })) setConfirmPayment(false);
-  }
-  async function resume() {
-    const data = await updatePayment("retry");
-    if (data?.status === "pending" && data.checkout_url) window.location.assign(data.checkout_url);
+    const previousCheckoutUrl = payment?.checkout_url;
+    const data = await updatePayment(
+      "confirm",
+      confirmHere ? { confirmed: true } : {},
+    );
+    if (!data) return;
+    if (data.status === "pending" && data.mode !== "demo") {
+      if (data.checkout_url && !previousCheckoutUrl) {
+        window.location.assign(data.checkout_url);
+        return;
+      }
+      setError(
+        "Maya has not confirmed this payment yet. Complete payment and try again.",
+      );
+      setConfirmPayment(false);
+      return;
+    }
+    setConfirmPayment(false);
   }
   async function cancel() {
     if (await updatePayment("cancel")) setConfirmCancel(false);
@@ -157,9 +170,8 @@ function PaymentResult({ paymentId }) {
         )}
         {pending && !confirmHere && !payAtGym && (
           <p className="muted">
-            Your payment has not been confirmed yet. If you have already paid,
-            wait a moment and check again. You can also continue your existing
-            checkout.
+            Confirm your payment to verify its status. Payments are only
+            completed after the payment provider confirms them.
           </p>
         )}
         {payment && !paid && !pending && (
@@ -175,7 +187,7 @@ function PaymentResult({ paymentId }) {
         )}
         <Feedback error={error} />
         <div className="card-actions">
-          {pending && confirmHere && (
+          {pending && !payAtGym && (
             <button
               type="button"
               className="btn-primary"
@@ -185,26 +197,6 @@ function PaymentResult({ paymentId }) {
               Confirm payment
             </button>
           )}
-          {pending && !confirmHere && !payAtGym && (
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={busy}
-              onClick={resume}
-            >
-              Continue payment
-            </button>
-          )}
-          {!paid && (
-            <button
-              type="button"
-              className="btn-outline"
-              disabled={busy || !paymentId}
-              onClick={refresh}
-            >
-              Check payment status
-            </button>
-          )}
           {pending && (
             <button
               type="button"
@@ -212,19 +204,8 @@ function PaymentResult({ paymentId }) {
               disabled={busy}
               onClick={() => setConfirmCancel(true)}
             >
-              Cancel checkout
+              Cancel
             </button>
-          )}
-          <Link
-            className="btn-outline"
-            to={membership ? "/membership/my" : "/orders"}
-          >
-            {membership ? "My membership" : "My orders"}
-          </Link>
-          {paid && membership && payment.membership_status === "active" && (
-            <Link className="btn-primary" to="/membership/card">
-              View membership card
-            </Link>
           )}
         </div>
       </section>
@@ -232,6 +213,7 @@ function PaymentResult({ paymentId }) {
         open={confirmCancel}
         title="CANCEL THIS CHECKOUT?"
         confirmLabel="Cancel checkout"
+        cancelLabel="Keep checkout"
         busy={busy}
         onConfirm={cancel}
         onCancel={() => setConfirmCancel(false)}

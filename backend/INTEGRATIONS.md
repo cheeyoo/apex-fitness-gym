@@ -43,7 +43,8 @@ RESEND_API_KEY=
 RESEND_FROM_EMAIL=
 APEX_CONTACT_EMAIL=
 GEMINI_API_KEY=
-GEMINI_MODEL=
+# Optional; defaults to gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
@@ -58,11 +59,15 @@ QR_SIGNING_SECRET=
   messages and coach applications. Contact messages also receive an
   acknowledgement; coach applications arrive with any uploaded documents
   attached.
-- Configure a Gemini API key and a model available to it. The key is used only
-  by the backend FAQ-chat route. The assistant is grounded at request time in
-  public Atlas catalog data (including walk-in rates) and explicit gym policies;
-  it is not a fine-tuned model. Update those policies in `routes/apexAi.js` when
-  gym rules change. The assistant must not guess when live facts are missing.
+- Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey)
+  and set `GEMINI_API_KEY` in the private backend `.env`. The key is used only
+  by the backend FAQ-chat route; never put it in frontend code or commit it.
+  `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`; override it
+  with a model available to the key if needed. Restart the backend after
+  changing the environment. The assistant is grounded at request time in public
+  Atlas catalog data (including walk-in rates) and explicit gym policies; it is
+  not a fine-tuned model. Update those policies in `routes/apexAi.js` when gym
+  rules change. The assistant must not guess when live facts are missing.
 - Configure Cloudinary. Application documents are stored as private,
   authenticated raw assets and are also attached to the notification email.
   CVs must be PDF; certificates may be PDF, JPG, or PNG; each file is limited
