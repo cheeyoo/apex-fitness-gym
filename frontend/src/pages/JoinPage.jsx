@@ -462,9 +462,10 @@ export default function JoinPage() {
                 busy ||
                 plansLoading ||
                 accountLoading ||
-                (coachMode === "coach" && (coachesLoading || !!coachesError || !coaches.length)) ||
-                (paymentMethod !== "cash" && !onlineAvailable)
+                (coachMode === "coach" &&
+                  (coachesLoading || !!coachesError || !coaches.length))
               }
+              disabled={paymentMethod !== "cash" && !onlineAvailable}
             >
               REVIEW & CONTINUE
             </SubmitButton>

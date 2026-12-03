@@ -92,11 +92,11 @@ export function Feedback({ error, success }) {
     </>
   );
 }
-export function SubmitButton({ busy, children, className = "" }) {
+export function SubmitButton({ busy, disabled = false, children, className = "" }) {
   return (
     <button
       type="submit"
-      disabled={busy}
+      disabled={busy || disabled}
       className={`btn-primary ${className}`}
     >
       {busy ? <LoaderCircle size={17} className="spin" /> : null}
