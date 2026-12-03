@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageHeading, Feedback } from "../components/Shared";
 import { getError } from "../utils/errors";
 import ConfirmationDialog from "../components/ConfirmationDialog";
@@ -136,7 +136,11 @@ function PaymentResult({ paymentId }) {
         }
       />
       <section className="apex-panel payment-result" aria-busy={busy}>
-        {payment?.mode === "demo" && <p className="form-error" role="status">Demo checkout — no real money is collected.</p>}
+        {payment?.mode === "demo" && (
+          <p className="payment-test-notice" role="status">
+            Test payment — no real charge
+          </p>
+        )}
         {payment?.total_amount != null && (
           <p className="plan-price">{money(payment.total_amount)}</p>
         )}
@@ -206,6 +210,14 @@ function PaymentResult({ paymentId }) {
             >
               Cancel
             </button>
+          )}
+          {payment && (
+            <Link
+              className="btn-outline"
+              to={membership ? "/membership/my" : "/orders"}
+            >
+              {membership ? "Return to My Membership" : "Return to My Orders"}
+            </Link>
           )}
         </div>
       </section>

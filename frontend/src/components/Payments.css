@@ -23,6 +23,16 @@
 .payment-result .card-actions {
   margin-top: 24px;
 }
+.payment-test-notice {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 10px;
+  border: 1px solid #464b51;
+  border-radius: 999px;
+  color: #b7bbc0;
+  font-size: 12px;
+  line-height: 1.4;
+}
 .student-review-list {
   display: grid;
   gap: 24px;
