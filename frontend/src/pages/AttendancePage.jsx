@@ -10,6 +10,7 @@ export default function AttendancePage() {
   const { user } = useAuth();
   const { data, loading, error, reload } = useMember("/member/attendance");
   const rows = Array.isArray(data) ? data : data?.attendance || [];
+  const streakLabel = data?.streak === 1 ? "day" : "days";
 
   return (
     <main className="page-shell member-page">
@@ -36,7 +37,7 @@ export default function AttendancePage() {
               value={rows[0] ? readableDate(rows[0].check_in_time || rows[0].checked_in_at) : "—"}
               detail={rows[0]?.branch_name || "No recent visit"}
             />
-            <Metric label="ACTIVE STREAK" value={data?.streak != null ? `${data.streak} days` : "—"} detail="Consecutive check-ins" />
+            <Metric label="ACTIVE STREAK" value={data?.streak != null ? `${data.streak} ${streakLabel}` : "—"} detail="Consecutive check-ins" />
           </div>
           <section className="content-section">
             <SectionTitle sub="Recent member visits">RECENT CHECK-INS</SectionTitle>
