@@ -93,8 +93,8 @@ QR_SIGNING_SECRET=
   to 5 MB.
 - Configure Maya merchant keys and a webhook token of at least 32 characters
   to enable real online payments. Without them, online payments are unavailable
-  unless explicit local demo mode is enabled. Demo mode never charges a wallet
-  and is ignored in production.
+  unless explicit demo mode is enabled. Demo mode never charges a wallet
+  and works on hosted builds when PAYMENT_DEMO_MODE=true. Disable it before accepting real payments.
 - Generate a dedicated QR signing secret with
   `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`.
   Changing it invalidates issued QR codes.

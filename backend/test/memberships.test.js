@@ -313,11 +313,17 @@ test('Maya verification requires exact checkout ID, reference, amount, currency,
   for (const change of [{ amount: 1 }, { currency: 'USD' }, { id: 'another-id' }, { requestReferenceNumber: 'another-checkout' }]) assert.throws(() => maya.verifiedPayment({ ...session, ...change }, payment), { status: 409 });
 });
 
-test('demo mode cannot be enabled in a production deployment', t => {
+test('hosted demonstrations explicitly enable simulation; disabling the flag restores provider mode', t => {
   const previous = { node: process.env.NODE_ENV, demo: process.env.PAYMENT_DEMO_MODE };
   t.after(() => { if (previous.node === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous.node; if (previous.demo === undefined) delete process.env.PAYMENT_DEMO_MODE; else process.env.PAYMENT_DEMO_MODE = previous.demo; });
   process.env.PAYMENT_DEMO_MODE = 'true';
   process.env.NODE_ENV = 'production';
+  assert.equal(maya.config().demo, true);
+  assert.equal(maya.config().mode, 'demo');
+  assert.equal(maya.config().available, true);
+  process.env.PAYMENT_DEMO_MODE = 'false';
   assert.equal(maya.config().demo, false);
   assert.notEqual(maya.config().mode, 'demo');
+  delete process.env.PAYMENT_DEMO_MODE;
+  assert.equal(maya.config().demo, false);
 });

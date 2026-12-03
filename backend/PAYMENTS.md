@@ -1,10 +1,12 @@
 # Membership and shop payments
 
-Run `npm run migrate` once before starting the updated API. It creates the two payment/proof tables and adds Sting (₱25) and the five uploaded Monster variants (₱95). Newly inserted products receive **25 demo units**; rerunning preserves existing stock. These counts are demonstration inventory, not a physical stock count.
+Run `npm run migrate` to initialize MongoDB indexes and ID counters before starting the API. Existing catalog prices and inventory are preserved.
 
-The local `.env` currently enables `PAYMENT_DEMO_MODE=true`, as requested for this demo website. The checkout explicitly asks the signed-in customer to simulate payment. It never opens a real wallet or collects financial credentials. Demo orders and memberships carry `payment_mode: "demo"`, and the API refuses simulated payment completion whenever `NODE_ENV=production`.
+The local `.env` currently enables `PAYMENT_DEMO_MODE=true`, as requested for this demo website. The checkout explicitly asks the signed-in customer to simulate payment. It never opens a real wallet or collects financial credentials. Demo orders and memberships carry `payment_mode: "demo"`, and simulation works on hosted production builds only when `PAYMENT_DEMO_MODE=true` is explicitly configured. Set it to `false` before accepting real payments.
 
-When provider checkout is unavailable, the public checkout UI offers a clearly labeled client-side payment demonstration. Confirming it does not call the payment API or create/update memberships, orders, inventory, or payment records. It is not a Maya or GCash transaction.
+For the hosted class demonstration, set `PAYMENT_DEMO_MODE=true` in the backend deployment environment. Sign in with a verified account, choose a plan and Maya (Demo) or GCash (Demo), and continue to checkout. Select **Simulate payment** and confirm. The API saves the simulated payment, immediately activates the membership, and enables the digital card. Pay-at-gym requests still require staff confirmation. No wallet credentials or real money are involved. If demo mode and real provider checkout are both unavailable, checkout reports the problem instead of pretending to confirm payment.
+
+Run `npm run qa:atlas -- --production` from `backend` to verify the production-build flow against temporary isolated Atlas collections. It creates no real payments or emails, leaves existing user records untouched, and removes its test collections afterward.
 
 ## Flow
 
@@ -24,6 +26,6 @@ When provider checkout is unavailable, the public checkout UI offers a clearly l
 
 If checkout creation times out, the API keeps its pending request instead of creating another potentially chargeable session. Status retrieval reconciles it by the merchant reference. A pending session whose redirect was never received should be checked/cancelled through Maya Manager before the customer creates a new checkout.
 
-Payment APIs use UUID payment IDs: `GET /api/payments/:id`, `POST /api/payments/:id/confirm`, `POST /api/payments/:id/retry`, and `POST /api/payments/:id/cancel`. Confirmation requires the owning customer's authentication. Demo payments require `{ "confirmed": true }` and never work in production; real payments are verified with Maya and cannot be confirmed by a client assertion. Existing at-gym membership payment remains available; online shop orders do not offer cash.
+Payment APIs use UUID payment IDs: `GET /api/payments/:id`, `POST /api/payments/:id/confirm`, `POST /api/payments/:id/retry`, and `POST /api/payments/:id/cancel`. Confirmation requires the owning customer's authentication. Demo payments require `{ "confirmed": true }` and explicit `PAYMENT_DEMO_MODE=true`, including on hosted demo deployments; real payments are verified with Maya and cannot be confirmed by a client assertion. Existing at-gym membership payment remains available; online shop orders do not offer cash.
 
 Provider reference: [Maya one-time Checkout](https://developers.maya.ph/reference/accept-one-time-payment-using-maya-checkout), [webhooks](https://developers.maya.ph/reference/configuring-your-webhook-for-maya-checkout), [payment states](https://developers.maya.ph/reference/understanding-payment-statuses-in-maya-checkout).

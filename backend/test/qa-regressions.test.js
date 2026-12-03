@@ -286,6 +286,36 @@ test("demo payment confirmation requires the owner and explicit confirmation", a
   assert.equal(state.apex_checkouts[0].status, "paid");
 });
 
+test("hosted demo checkout activates a plan once for Maya and GCash without a provider call", async t => {
+  const { request, state } = await fixture(t, { memberships: [] });
+  process.env.NODE_ENV = "production";
+  t.mock.method(maya, "createSession", () => { throw Error("Demo must not contact Maya"); });
+  const config = await request("/payments/config");
+  assert.equal(config.body.online_available, true);
+  assert.equal(config.body.mode, "demo");
+  assert.deepEqual(config.body.allowed_methods, ["maya", "gcash"]);
+  for (const [user, method] of [[7, "maya"], [99, "gcash"]]) {
+    const body = { plan_id: 1, payment_method: method, idempotency_key: `hosted-demo-${method}` };
+    const created = await request("/member/memberships", { method: "POST", user, body });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.membership_status, "pending");
+    assert.match(created.body.checkout_url, /^\/payment\/return\?payment_id=/);
+    const replay = await request("/member/memberships", { method: "POST", user, body });
+    assert.equal(replay.body.payment_id, created.body.payment_id);
+    const path = `/payments/${created.body.payment_id}/confirm`;
+    assert.equal((await request(path, { method: "POST", user, body: {} })).status, 403);
+    assert.equal((await request(path, { method: "POST", user: user === 7 ? 99 : 7, body: { confirmed: true } })).status, 404);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const paid = await request(path, { method: "POST", user, body: { confirmed: true } });
+      assert.equal(paid.status, 200);
+      assert.equal(paid.body.mode, "demo");
+      assert.equal(paid.body.membership_status, "active");
+    }
+    assert.equal(state.memberships.filter(m => m.user_id === user).length, 1);
+    assert.equal((await request("/member/attendance/qr", { user })).status, 200);
+  }
+});
+
 test("live payment confirmation relies on Maya instead of the caller assertion", async t => {
   const paymentId = "qa-live-payment";
   const { request, state } = await fixture(t, {

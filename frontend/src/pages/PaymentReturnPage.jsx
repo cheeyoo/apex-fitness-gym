@@ -115,7 +115,7 @@ function PaymentResult({ paymentId }) {
   const payAtGym = payment?.payment_method === "cash";
   const confirmHere = payment?.mode === "demo" && !payAtGym;
   const title = paid
-    ? "PAYMENT RECEIVED"
+    ? confirmHere ? "DEMO PAYMENT COMPLETE" : "PAYMENT RECEIVED"
     : pending
       ? "PAYMENT AWAITING COMPLETION"
       : payment
@@ -138,7 +138,7 @@ function PaymentResult({ paymentId }) {
       <section className="apex-panel payment-result" aria-busy={busy}>
         {payment?.mode === "demo" && (
           <p className="payment-test-notice" role="status">
-            Test payment — no real charge
+            Demo checkout — no money is charged
           </p>
         )}
         {payment?.total_amount != null && (
@@ -160,7 +160,7 @@ function PaymentResult({ paymentId }) {
         )}
         {pending && confirmHere && (
           <p className="muted">
-            Review your total and payment method, then select Confirm payment.
+            Review your total and payment method, then select Simulate payment.
             {membership
               ? " Your membership and digital card become available once payment is confirmed."
               : " Your order moves to pickup processing once payment is confirmed."}
@@ -198,7 +198,7 @@ function PaymentResult({ paymentId }) {
               disabled={busy}
               onClick={() => setConfirmPayment(true)}
             >
-              Confirm payment
+              {confirmHere ? "Simulate payment" : "Confirm payment"}
             </button>
           )}
           {pending && (
@@ -219,6 +219,9 @@ function PaymentResult({ paymentId }) {
               {membership ? "Return to My Membership" : "Return to My Orders"}
             </Link>
           )}
+          {paid && membership && payment.membership_status === "active" && (
+            <Link className="btn-primary" to="/membership/card">Open digital membership card</Link>
+          )}
         </div>
       </section>
       <ConfirmationDialog
@@ -238,8 +241,8 @@ function PaymentResult({ paymentId }) {
       </ConfirmationDialog>
       <ConfirmationDialog
         open={confirmPayment}
-        title="CONFIRM PAYMENT"
-        confirmLabel="Confirm payment"
+        title={confirmHere ? "SIMULATE PAYMENT?" : "CONFIRM PAYMENT"}
+        confirmLabel={confirmHere ? "Simulate payment" : "Confirm payment"}
         busy={busy}
         onConfirm={confirmCheckout}
         onCancel={() => setConfirmPayment(false)}
@@ -255,6 +258,7 @@ function PaymentResult({ paymentId }) {
             ? "Your membership will activate."
             : "Your order will be marked paid."}
         </p>
+        {confirmHere && <p>No money will be charged. This saves a simulated payment and immediately activates your selected plan or marks your order paid.</p>}
         <Feedback error={error} />
       </ConfirmationDialog>
     </main>

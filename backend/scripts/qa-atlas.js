@@ -43,11 +43,11 @@ async function main() {
     const client = await originalGetClient();
     return { startSession: () => client.startSession(), db: () => isolated(client.db(productionName)) };
   };
-  process.env.NODE_ENV = 'test';
+  process.env.NODE_ENV = process.argv.includes('--production') ? 'production' : 'test';
   process.env.PAYMENT_DEMO_MODE = 'true';
   process.env.JWT_SECRET = crypto.randomBytes(48).toString('hex');
   process.env.QR_SIGNING_SECRET = crypto.randomBytes(48).toString('hex');
-  process.env.CLIENT_URL = 'http://localhost:5173';
+  process.env.CLIENT_URL = 'https://apex.example.test';
   process.env.AUTH_COOKIE_SECURE = 'false';
   process.env.AUTH_COOKIE_SAME_SITE = 'lax';
   let verification;

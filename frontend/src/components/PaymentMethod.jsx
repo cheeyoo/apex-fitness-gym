@@ -1,183 +1,59 @@
-import { useEffect, useId, useState } from "react";
+﻿import { useEffect, useId, useState } from "react";
 import api from "../services/api";
 import "./Payments.css";
 
-export default function PaymentMethod({
-  value,
-  onChange,
-  onAvailabilityChange,
-  disabled = false,
-  onlineOnly = false,
-}) {
+export default function PaymentMethod({ value, onChange, onAvailabilityChange, disabled = false, onlineOnly = false }) {
   const group = useId();
   const [config, setConfig] = useState(null);
   const [configError, setConfigError] = useState(false);
-  const [demoMethod, setDemoMethod] = useState("maya");
-  const [demoConfirmed, setDemoConfirmed] = useState(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    api
-      .get("/payments/config")
-      .then(({ data }) => {
-        if (active) setConfig(data);
-      })
-      .catch(() => {
-        if (active) {
-          setConfigError(true);
-          setConfig({ online_available: false });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    api.get("/payments/config").then(({ data }) => {
+      if (active) setConfig(data);
+    }).catch(() => {
+      if (active) setConfigError(true);
+    });
+    return () => { active = false; };
+  }, [revision]);
   const available = Boolean(config?.online_available);
-  const gcashAvailable =
-    available && Boolean(config?.allowed_methods?.includes("gcash"));
-  const selectedAvailable = value === "gcash" ? gcashAvailable : available;
+  const demo = config?.mode === "demo";
+  const selectedAvailable = available && Boolean(config?.allowed_methods?.includes(value));
   useEffect(() => {
     onAvailabilityChange?.(selectedAvailable);
   }, [selectedAvailable, onAvailabilityChange]);
   return (
     <fieldset className="payment-method" disabled={disabled}>
       <legend className="section-title">PAYMENT METHOD</legend>
-      {available ? (
-        <div className="choice-grid">
-          <label
-            className={`choice-card ${value === "maya" ? "selected" : ""}`}
-          >
-            <input
-              type="radio"
-              name={group}
-              value="maya"
-              checked={value === "maya"}
-              onChange={() => onChange("maya")}
-            />
-            <strong>Maya (PayMaya)</strong>
-            <small>Continue to checkout with Maya.</small>
+      {available && demo && (
+        <p className="demo-payment-box demo-payment-warning" role="note">
+          <strong>Demo checkout — no real charge.</strong> Choose Maya or GCash, then confirm the simulated payment on the checkout screen. {onlineOnly ? "Your order will be saved as paid for pickup." : "Online confirmation activates your plan immediately; no staff approval is needed."}
+        </p>
+      )}
+      <div className="choice-grid">
+        {available && [ ["maya", "Maya (PayMaya)"], ["gcash", "GCash"] ].map(([method, label]) => (
+          <label className={`choice-card ${value === method ? "selected" : ""}`} key={method}>
+            <input type="radio" name={group} value={method} checked={value === method} onChange={() => onChange(method)} disabled={!config.allowed_methods?.includes(method)} />
+            <strong>{label}{demo ? " (Demo)" : ""}</strong>
+            <small>{!config.allowed_methods?.includes(method) ? "Not connected yet." : demo ? "Simulate payment. No wallet login or money required." : `Continue to checkout with ${label}.`}</small>
           </label>
-          <label className={`choice-card ${value === "gcash" ? "selected" : ""}`}>
-            <input
-              type="radio"
-              name={group}
-              value="gcash"
-              checked={value === "gcash"}
-              onChange={() => onChange("gcash")}
-              disabled={!gcashAvailable}
-            />
-            <strong>GCash</strong>
-            <small>
-              {gcashAvailable ? "Continue to checkout with GCash." : "Not connected yet."}
-            </small>
+        ))}
+        {!onlineOnly && (
+          <label className={`choice-card ${value === "cash" || value === "pay-at-branch" ? "selected" : ""}`}>
+            <input type="radio" name={group} value="cash" checked={value === "cash" || value === "pay-at-branch"} onChange={() => onChange("cash")} />
+            <strong>Pay at the gym</strong>
+            <small>Membership stays pending until staff confirms payment.</small>
           </label>
-          {!onlineOnly && (
-            <label
-              className={`choice-card ${value === "cash" ? "selected" : ""}`}
-            >
-              <input
-                type="radio"
-                name={group}
-                value="cash"
-                checked={value === "cash" || value === "pay-at-branch"}
-                onChange={() => onChange("cash")}
-              />
-              <strong>Pay at the gym</strong>
-              <small>Payment is confirmed at the branch.</small>
-            </label>
-          )}
+        )}
+      </div>
+      {!config && !configError && <p className="muted small" role="status">Checking online payment availability...</p>}
+      {(configError || (config && !available)) && (
+        <div role="alert">
+          <p className="muted small">{configError ? "Payment availability could not be checked." : "Online checkout is currently unavailable."}</p>
+          <button type="button" className="btn-outline" onClick={() => { setConfig(null); setConfigError(false); setRevision(v => v + 1); }}>Retry payment options</button>
         </div>
-      ) : (
-        <>
-          {!onlineOnly && (
-            <div className="choice-grid">
-              <label
-                className={`choice-card ${value === "cash" ? "selected" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name={group}
-                  value="cash"
-                  checked={value === "cash" || value === "pay-at-branch"}
-                  onChange={() => onChange("cash")}
-                />
-                <strong>Pay at the gym</strong>
-                <small>Payment is confirmed at the branch.</small>
-              </label>
-            </div>
-          )}
-          {configError ? (
-            <p className="muted small" role="alert">
-              Payment availability could not be checked. Please try again later.
-            </p>
-          ) : config && (
-            <section className="demo-payment-box" aria-label="Demo payment">
-              <p className="demo-payment-warning" role="note">
-                <strong>DEMO PAYMENT ONLY.</strong> No real payment will be made,
-                and this will not create an order or change membership or
-                inventory records.
-              </p>
-              <div className="choice-grid">
-                <label
-                  className={`choice-card ${demoMethod === "maya" ? "selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name={`${group}-demo`}
-                    value="maya"
-                    checked={demoMethod === "maya"}
-                    onChange={() => {
-                      setDemoMethod("maya");
-                      setDemoConfirmed(false);
-                    }}
-                  />
-                  <strong>Maya</strong>
-                  <small>Simulate a Maya payment.</small>
-                </label>
-                <label
-                  className={`choice-card ${demoMethod === "gcash" ? "selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name={`${group}-demo`}
-                    value="gcash"
-                    checked={demoMethod === "gcash"}
-                    onChange={() => {
-                      setDemoMethod("gcash");
-                      setDemoConfirmed(false);
-                    }}
-                  />
-                  <strong>GCash</strong>
-                  <small>Simulate a GCash payment.</small>
-                </label>
-              </div>
-              <button
-                className="demo-payment-confirm"
-                type="button"
-                onClick={() => setDemoConfirmed(true)}
-              >
-                Confirm demo payment
-              </button>
-              {demoConfirmed && (
-                <p className="demo-payment-success" role="status">
-                  Demo payment confirmed for {demoMethod === "gcash" ? "GCash" : "Maya"}.
-                  No payment or production records were changed.
-                </p>
-              )}
-            </section>
-          )}
-        </>
       )}
-      {!config && (
-        <p className="muted small" role="status">
-          Checking online payment availability...
-        </p>
-      )}
-      {available && (
-        <p className="muted small">
-          Choose a payment method, review your total, then continue to checkout.
-          Your account will show the payment status after confirmation.
-        </p>
-      )}
+      {available && !demo && <p className="muted small">Review your total and complete checkout. Online membership payments activate the plan once the provider confirms payment.</p>}
     </fieldset>
   );
 }

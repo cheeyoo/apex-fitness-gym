@@ -1,9 +1,9 @@
 const crypto = require("crypto");
 
 function config() {
-  const demo =
-    process.env.PAYMENT_DEMO_MODE === "true" &&
-    process.env.NODE_ENV !== "production";
+  // Demo is an explicit business mode, independent of optimized production builds.
+  // Every simulated checkout is stored with mode=demo and never calls a wallet.
+  const demo = process.env.PAYMENT_DEMO_MODE === "true";
   const mode = process.env.MAYA_ENVIRONMENT || "sandbox";
   let origin;
   try {
