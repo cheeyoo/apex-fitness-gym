@@ -4,7 +4,7 @@ Run `npm run migrate` to initialize MongoDB indexes and ID counters before start
 
 The local `.env` currently enables `PAYMENT_DEMO_MODE=true`, as requested for this demo website. The checkout explicitly asks the signed-in customer to simulate payment. It never opens a real wallet or collects financial credentials. Demo orders and memberships carry `payment_mode: "demo"`, and simulation works on hosted production builds only when `PAYMENT_DEMO_MODE=true` is explicitly configured. Set it to `false` before accepting real payments.
 
-For the hosted class demonstration, set `PAYMENT_DEMO_MODE=true` in the backend deployment environment. Sign in with a verified account, choose a plan and Maya (Demo) or GCash (Demo), and continue to checkout. Select **Simulate payment** and confirm. The API saves the simulated payment, immediately activates the membership, and enables the digital card. Pay-at-gym requests still require staff confirmation. No wallet credentials or real money are involved. If demo mode and real provider checkout are both unavailable, checkout reports the problem instead of pretending to confirm payment.
+The Vercel class demonstration explicitly uses `backend/demo-app.js`, which enables `PAYMENT_DEMO_MODE=true` for that deployment. Sign in with a verified account, choose a plan and Maya (Demo) or GCash (Demo), and continue to checkout. Select **Simulate payment** and confirm. The API saves the simulated payment, immediately activates the membership, and enables the digital card. Pay-at-gym requests still require staff confirmation. No wallet credentials or real money are involved. If demo mode and real provider checkout are both unavailable, checkout reports the problem instead of pretending to confirm payment.
 
 Run `npm run qa:atlas -- --production` from `backend` to verify the production-build flow against temporary isolated Atlas collections. It creates no real payments or emails, leaves existing user records untouched, and removes its test collections afterward.
 
@@ -19,7 +19,7 @@ Run `npm run qa:atlas -- --production` from `backend` to verify the production-b
 
 ## Connecting Maya later
 
-1. Set `PAYMENT_DEMO_MODE=false`, set `MAYA_ENVIRONMENT=sandbox`, and provide your merchant `MAYA_PUBLIC_KEY` and `MAYA_SECRET_KEY`. No real credentials are included in this project.
+1. Change the backend service entrypoint in `vercel.json` to `app.js`. Set `PAYMENT_DEMO_MODE=false`, set `MAYA_ENVIRONMENT=sandbox`, and provide your merchant `MAYA_PUBLIC_KEY` and `MAYA_SECRET_KEY`. No real credentials are included in this project.
 2. Set `CLIENT_URL` to the frontend origin and `MAYA_WEBHOOK_TOKEN` to a cryptographically random value of at least 32 characters. Restart the API after environment changes.
 3. Register `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `PAYMENT_EXPIRED`, and `PAYMENT_CANCELLED` webhooks in Maya Manager, pointing to `https://YOUR_API/api/payments/webhook/maya/YOUR_TOKEN`. Keep that URL private. Restrict webhook ingress to Maya's documented environment-specific source IPs at your reverse proxy. The route additionally authenticates its token and retrieves each payment from Maya before processing it.
 4. Test successful, cancelled, expired, and failed payments using your Maya sandbox account. Switch to `MAYA_ENVIRONMENT=production` only with production merchant credentials and HTTPS URLs. Hosted Checkout shows the methods enabled for your merchant account. The app offers Maya in real checkout; the GCash option in the current demo is explicitly simulated.
