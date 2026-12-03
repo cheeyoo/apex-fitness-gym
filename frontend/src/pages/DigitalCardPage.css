@@ -85,13 +85,12 @@
 .card-showcase .card-qr-panel {
   position: absolute;
   top: 50%;
-  left: 4%;
+  left: 50%;
   display: flex;
   width: clamp(112px, 23%, 190px);
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .card-showcase .qr-unavailable {
@@ -132,12 +131,16 @@
 }
 
 .card-showcase .card-qr-caption {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
   color: #fff;
   font-size: clamp(8px, 1.1vw, 11px);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-align: center;
   text-shadow: 0 1px 5px #111;
+  transform: translateX(-50%);
 }
 
 .card-showcase .membership-card-flipper:focus-visible {
@@ -160,9 +163,8 @@
   }
 
   .card-showcase .card-qr-panel {
-    left: 3%;
+    left: 50%;
     width: clamp(100px, 26%, 150px);
-    gap: 4px;
   }
 
   .card-showcase .card-qr-caption {

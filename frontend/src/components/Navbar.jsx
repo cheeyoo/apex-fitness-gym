@@ -7,7 +7,7 @@ import emblem from '../assets/home/apex-emblem.png';
 import './Navbar.css';
 
 const links=[['Home','/'],['About Us','/about'],['Membership','/membership'],['Coaches','/coaches'],['Shop','/shop'],['Contact Us','/contact']];
-const accountLinks=[['Dashboard','/dashboard'],['My Membership','/membership/my'],['Attendance','/attendance'],['Orders','/orders']];
+const accountLinks=[['Dashboard','/dashboard'],['My Membership','/membership/my'],['View My Card','/membership/card'],['Attendance','/attendance'],['Orders','/orders']];
 
 export default function Navbar(){
   const {cartCount}=useCart();

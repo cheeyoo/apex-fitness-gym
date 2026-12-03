@@ -482,6 +482,11 @@ test("member QR tokens are short-lived and only admins can use them to check in"
   });
   assert.equal(scan.status, 201);
   assert.equal(state.attendance[0].check_in_method, "qr");
+  const history = await request("/member/attendance", { user: 7 });
+  assert.equal(history.status, 200);
+  assert.equal(history.body.total_visits, 1);
+  assert.equal(history.body.attendance[0].membership_id, 10);
+  assert.equal(history.body.attendance[0].check_in_method, "qr");
   assert.equal((await request("/admin/attendance/scan", {
     method: "POST",
     user: 99,

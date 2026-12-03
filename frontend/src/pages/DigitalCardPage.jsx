@@ -148,8 +148,8 @@ export default function DigitalCardPage() {
                         </div>
                       )}
                     </div>
-                    <span className="card-qr-caption">SCAN TO CHECK IN</span>
                   </div>
+                  <span className="card-qr-caption">SCAN TO CHECK IN</span>
                 </div>
               </div>
             </button>

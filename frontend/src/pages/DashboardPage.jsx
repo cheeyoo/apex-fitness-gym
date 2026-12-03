@@ -16,7 +16,7 @@ const actions = [
     "/membership/my",
   ],
   [
-    "View Card",
+    "View My Card",
     "Access your digital membership card for check-in.",
     "/membership/card",
   ],
