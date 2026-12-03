@@ -11,6 +11,11 @@ const { digest, LOCKOUT_MS } = require("../utils/authSessions");
 const { createMemoryAtlas } = require("../test-support/atlasMemory");
 const { createApp } = require("../app");
 
+test("exports an Express app for Vercel while keeping the app factory", () => {
+  assert.equal(typeof require("../app"), "function");
+  assert.equal(typeof createApp, "function");
+});
+
 const secret = "apex-isolated-qa-secret-at-least-32-characters";
 const password = "Apex-test-password-123";
 const passwordHash = bcrypt.hashSync(password, 4);

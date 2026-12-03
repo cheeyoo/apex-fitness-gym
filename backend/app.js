@@ -60,4 +60,6 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp };
+const app = createApp();
+app.createApp = createApp;
+module.exports = app;
