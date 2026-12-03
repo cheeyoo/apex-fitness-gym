@@ -17,9 +17,10 @@ import { useAuth } from "../context/useAuth";
 import { getError } from "../utils/errors";
 import api from "../services/api";
 import { coachImage } from "../data/images";
+import "./CoachesPages.css";
 function CoachCard({ coach }) {
   return (
-    <article className="listing-card">
+    <article className="listing-card coach-card">
       <ImageSlot
         src={coachImage(coach)}
         fallback="Coach photo unavailable"
@@ -31,7 +32,7 @@ function CoachCard({ coach }) {
         </span>
         <h3>{getName(coach)}</h3>
         <p className="muted">{coach.specialization}</p>
-        <p>{coach.bio || ""}</p>
+        <p className="coach-bio">{coach.bio || ""}</p>
         <div className="item-meta">
           <span>{coach.experience_years != null ? `${coach.experience_years} years exp` : "Experience not listed"}</span>
         </div>
@@ -77,7 +78,7 @@ export function CoachesPage() {
     [coaches, search, spec, availability],
   );
   return (
-    <main className="page-shell">
+    <main className="page-shell coaches-page">
       <PageHeading
         kicker="APEX COACHES"
         title="TRAIN WITH THE RIGHT COACH."
@@ -111,7 +112,7 @@ export function CoachesPage() {
       </div>
       <PublicDataState {...catalog} empty={!shown.length} title="NO COACHES FOUND" description={coaches.length ? "Try adjusting the filters." : "The coach directory has no published profiles yet."} />
       {shown.length > 0 && (
-        <div className="three-grid listing-grid">
+        <div className="three-grid listing-grid coach-grid">
           {shown.map((c) => (
             <CoachCard
               key={c.id}
