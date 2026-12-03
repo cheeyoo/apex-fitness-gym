@@ -36,11 +36,16 @@ or paste them into chat.
 
 ## Email, AI, uploads, payments, and QR
 
-Configure these values privately in `backend/.env`:
+Configure these values privately in `backend/.env` and in the Vercel Production
+environment:
 
 ```dotenv
-RESEND_API_KEY=
-RESEND_FROM_EMAIL=
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM_EMAIL=
 APEX_CONTACT_EMAIL=
 GEMINI_API_KEY=
 # Optional; defaults to gemini-3.5-flash-lite
@@ -54,20 +59,32 @@ MAYA_WEBHOOK_TOKEN=
 QR_SIGNING_SECRET=
 ```
 
-- In Resend, verify the sender domain and use its address as
-  `RESEND_FROM_EMAIL`. Set `APEX_CONTACT_EMAIL` to the inbox for contact
-  messages and coach applications. Contact messages also receive an
-  acknowledgement; coach applications arrive with any uploaded documents
-  attached. New registrations receive an account-ready confirmation email and
-  can sign in immediately. If delivery fails, the account is still created and
-  the registration page explains that the email could not be sent.
+- Configure authenticated SMTP using the provider's submission host and port.
+  Use port 465 with `SMTP_SECURE=true` or port 587 with
+  `SMTP_SECURE=false` (STARTTLS); Vercel blocks outbound SMTP on port 25.
+  See the [Vercel SMTP guide](https://vercel.com/kb/guide/serverless-functions-and-smtp)
+  for platform details.
+  For Gmail, enable 2-Step Verification and create an App Password; use the
+  Gmail address as `SMTP_USER` and `SMTP_FROM_EMAIL`, and the App Password as
+  `SMTP_PASS`. Do not use the normal Google account password.
+  `SMTP_FROM_EMAIL` must be an address authorized by the SMTP provider.
+  `APEX_CONTACT_EMAIL` is the gym inbox for contact messages and coach
+  applications. Contact messages also receive an acknowledgement; coach
+  applications arrive with any uploaded documents attached. New registrations
+  must verify their email address using the one-time link before they can sign
+  in. Links expire after 24 hours; existing accounts without an
+  `email_verified` field remain usable. If delivery fails, the account is
+  created but remains unverified; the registration and sign-in pages allow
+  requesting a replacement link.
 - Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey)
-  and set `GEMINI_API_KEY` in the private backend `.env`. The key is used only
-  by the backend FAQ-chat route; never put it in frontend code or commit it.
+  and set `GEMINI_API_KEY` in the private backend `.env` and Vercel Production
+  environment. The key is used only by the backend FAQ-chat route; never put it
+  in frontend code or commit it.
   `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`; override it
-  with a model available to the key if needed. Restart the backend after
-  changing the environment. The assistant is grounded at request time in public
-  Atlas catalog data (including walk-in rates) and explicit gym policies; it is
+  with a model available to the key if needed. Restart the local backend or
+  redeploy Vercel after changing the environment. The assistant is grounded at
+  request time in public Atlas catalog data (including walk-in rates) and
+  explicit gym policies; it is
   not a fine-tuned model. Update those policies in `routes/apexAi.js` when gym
   rules change. The assistant must not guess when live facts are missing.
 - Configure Cloudinary. Application documents are stored as private,
@@ -102,9 +119,9 @@ Only admins can use the staff attendance desk.
   record a visit. The API requires an active membership and prevents a second
   visit on the same Manila calendar day.
 - The FAQ assistant answers gym-related questions and is rate limited. Without
-  `GEMINI_API_KEY` and `GEMINI_MODEL`, it returns a clear unavailable message.
+  `GEMINI_API_KEY`, it returns a clear unavailable message.
 - Contact and coach-application forms report when data was saved but email
-  delivery failed. Check backend logs and Resend delivery status for provider
-  failures.
+  delivery failed. Check backend runtime logs and the SMTP provider's delivery
+  logs for failures.
 - Camera scanning requires HTTPS in production; localhost is allowed during
   development.

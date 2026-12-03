@@ -90,7 +90,7 @@ test("registration rejects non-string credentials and bcrypt-truncated passwords
   assert.equal(state.users.length, 2);
 });
 
-test("registration sends an escaped account confirmation email", async t => {
+test("registration requires email verification before creating a session", async t => {
   const { request, state } = await fixture(t);
   let sentEmail;
   t.mock.method(emailService, "sendEmail", async message => {
@@ -108,22 +108,51 @@ test("registration sends an escaped account confirmation email", async t => {
   });
 
   assert.equal(result.status, 201);
-  assert.equal(result.body.registration_email_sent, true);
-  assert.equal(result.body.user.email, "new@example.test");
-  assert.equal(result.body.user.password_hash, undefined);
-  assert.match(result.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(result.body.verification_email_sent, true);
   assert.equal(sentEmail.to, "new@example.test");
-  assert.equal(sentEmail.subject, "Your Apex Fitness Gym account is ready");
+  assert.equal(sentEmail.subject, "Verify your Apex Fitness Gym email");
   assert.match(sentEmail.html, /New &lt;Member&gt;/);
   assert.doesNotMatch(sentEmail.html, /New <Member>/);
-  assert.equal(sentEmail.idempotencyKey, `apex-registration-${result.body.user.id}`);
+  const tokenMatch = sentEmail.text.match(/\/verify-email#token=([A-Za-z0-9_-]+)/);
+  assert.ok(tokenMatch);
+  const token = tokenMatch[1];
+  assert.equal(state.users[2].email_verified, false);
+  assert.equal(state.apex_auth_sessions.length, 2);
+
+  const blockedLogin = await request("/auth/login", {
+    method: "POST",
+    body: { identifier: "new@example.test", password: "valid-password" },
+  });
+  assert.equal(blockedLogin.status, 403);
+  assert.match(blockedLogin.body.message, /verify your email/i);
+
+  const verification = await request("/auth/verify-email", {
+    method: "POST",
+    body: { token },
+  });
+  assert.equal(verification.status, 200);
+  assert.equal(state.users[2].email_verified, true);
+  assert.equal((await request("/auth/verify-email", {
+    method: "POST",
+    body: { token },
+  })).status, 200);
+
+  const login = await request("/auth/login", {
+    method: "POST",
+    body: { identifier: "new@example.test", password: "valid-password" },
+  });
+  assert.equal(login.status, 200);
+  assert.match(login.headers.get("set-cookie"), /HttpOnly/i);
   assert.equal(state.users.length, 3);
 });
 
-test("registration remains usable and reports confirmation email delivery failures", async t => {
+test("failed verification mail can be resent without creating another account", async t => {
   const { request, state } = await fixture(t);
-  t.mock.method(emailService, "sendEmail", async () => {
-    throw new Error("Resend unavailable");
+  let shouldFail = true;
+  let sentEmail;
+  t.mock.method(emailService, "sendEmail", async message => {
+    if (shouldFail) throw new Error("SMTP unavailable");
+    sentEmail = message;
   });
   t.mock.method(console, "error", () => {});
   const result = await request("/auth/register", {
@@ -136,12 +165,61 @@ test("registration remains usable and reports confirmation email delivery failur
     },
   });
 
-  assert.equal(result.status, 201);
-  assert.equal(result.body.registration_email_sent, false);
-  assert.match(result.body.registration_email_message, /could not send the confirmation email/);
-  assert.equal(result.body.user.email, "new@example.test");
-  assert.match(result.headers.get("set-cookie"), /HttpOnly/i);
+  assert.equal(result.status, 502);
+  assert.equal(result.body.account_created, true);
+  assert.equal(result.body.verification_email_sent, false);
+  assert.match(result.body.message, /could not send the verification email/i);
+  assert.equal(state.users[2].email_verified, false);
   assert.equal(state.users.length, 3);
+
+  shouldFail = false;
+  const resent = await request("/auth/resend-verification", {
+    method: "POST",
+    body: { email: "new@example.test" },
+  });
+  assert.equal(resent.status, 200);
+  assert.match(sentEmail.text, /\/verify-email#token=/);
+  assert.equal(state.apex_email_verifications.length, 1);
+  assert.equal((await request("/auth/verify-email", {
+    method: "POST",
+    body: { token: "invalid-token" },
+  })).status, 400);
+});
+
+test("verification links expire and resend does not reveal registered addresses", async t => {
+  const { request, state } = await fixture(t);
+  let sendCount = 0;
+  let emailText;
+  t.mock.method(emailService, "sendEmail", async message => {
+    sendCount++;
+    emailText = message.text;
+  });
+  const unknown = await request("/auth/resend-verification", {
+    method: "POST",
+    body: { email: "unknown@example.test" },
+  });
+  assert.equal(unknown.status, 200);
+  assert.equal(sendCount, 0);
+
+  const registered = await request("/auth/register", {
+    method: "POST",
+    body: {
+      full_name: "New Member",
+      email: "new@example.test",
+      phone: "09123456789",
+      password: "valid-password",
+    },
+  });
+  assert.equal(registered.status, 201);
+  const tokenMatch = emailText.match(/\/verify-email#token=([A-Za-z0-9_-]+)/);
+  assert.ok(tokenMatch);
+  const token = state.apex_email_verifications[0];
+  token.expires_at_ms = Date.now() - 1;
+  const expired = await request("/auth/verify-email", {
+    method: "POST",
+    body: { token: tokenMatch[1] },
+  });
+  assert.equal(expired.status, 400);
 });
 
 test("expired login lockouts give the account a fresh attempt window", async t => {

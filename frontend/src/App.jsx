@@ -8,7 +8,7 @@ import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import MembershipPage from "./pages/MembershipPage";
 import JoinPage from "./pages/JoinPage";
-import { LoginPage, RegisterPage } from "./pages/AuthPages";
+import { LoginPage, RegisterPage, VerifyEmailPage } from "./pages/AuthPages";
 import {
   CoachesPage,
   CoachProfilePage,
@@ -43,6 +43,7 @@ function Layout() {
         <Route path="/join" element={<JoinPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/coaches" element={<CoachesPage />} />
         <Route path="/coaches/:slug" element={<CoachProfilePage />} />
         <Route path="/become-coach" element={<BecomeCoachPage />} />

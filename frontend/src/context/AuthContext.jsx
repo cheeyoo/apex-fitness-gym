@@ -60,7 +60,10 @@ export function AuthProvider({ children }) {
 
   const login = (identifier, password, remember_me = false) =>
     authenticate("/auth/login", { identifier, password, remember_me });
-  const register = (payload) => authenticate("/auth/register", payload);
+  const register = async (payload) => {
+    const { data } = await sessionRequest("/auth/register", payload);
+    return data;
+  };
 
   async function logout() {
     // Only report success after the server has revoked the cookie.

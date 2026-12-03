@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { Feedback, SubmitButton } from "../components/Shared";
+import api from "../services/api";
 import { getError } from "../utils/errors";
 export function LoginPage() {
   const { login, sessionError } = useAuth();
@@ -13,19 +14,42 @@ export function LoginPage() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [verificationRequired, setVerificationRequired] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const navigate = useNavigate();
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setVerificationRequired(false);
+    setResendMessage("");
     try {
       await login(email, password, remember);
       const from = location.state?.from;
       navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
     } catch (err) {
-      setError(getError(err));
+      const message = getError(err);
+      setError(message);
+      setVerificationRequired(
+        err.response?.status === 403 && /verify your email/i.test(message),
+      );
     } finally {
       setBusy(false);
+    }
+  }
+  async function resendVerification() {
+    setResendBusy(true);
+    setResendMessage("");
+    try {
+      const { data } = await api.post("/auth/resend-verification", {
+        email: email.trim(),
+      });
+      setResendMessage(data.message);
+    } catch (err) {
+      setResendMessage(getError(err));
+    } finally {
+      setResendBusy(false);
     }
   }
   return (
@@ -80,6 +104,23 @@ export function LoginPage() {
           <Link to="/contact">Need help signing in?</Link>
         </div>
         <Feedback error={error || sessionError} />
+        {verificationRequired && (
+          <div className="form-meta">
+            {email.includes("@") ? (
+              <button
+                className="btn-outline"
+                type="button"
+                disabled={resendBusy}
+                onClick={resendVerification}
+              >
+                {resendBusy ? "SENDING…" : "RESEND VERIFICATION LINK"}
+              </button>
+            ) : (
+              <p className="muted small">Enter your email address to request another verification link.</p>
+            )}
+            {resendMessage && <p role="status">{resendMessage}</p>}
+          </div>
+        )}
         <SubmitButton busy={busy}>SIGN IN</SubmitButton>
         <p>
           Don't have an account?{" "}
@@ -106,9 +147,26 @@ export function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [registrationEmailMessage, setRegistrationEmailMessage] = useState("");
-  const navigate = useNavigate();
+  const [registrationPending, setRegistrationPending] = useState(false);
+  const [registrationEmail, setRegistrationEmail] = useState("");
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const change = (key) => (e) =>
     setForm((x) => ({ ...x, [key]: e.target.value }));
+  async function resendVerification() {
+    setResendBusy(true);
+    setResendMessage("");
+    try {
+      const { data } = await api.post("/auth/resend-verification", {
+        email: registrationEmail,
+      });
+      setResendMessage(data.message);
+    } catch (err) {
+      setResendMessage(getError(err));
+    } finally {
+      setResendBusy(false);
+    }
+  }
   async function submit(e) {
     e.preventDefault();
     setError("");
@@ -131,16 +189,16 @@ export function RegisterPage() {
         phone: form.phone,
         password: form.password,
       });
-      if (result.registration_email_sent === false) {
-        setRegistrationEmailMessage(
-          result.registration_email_message ||
-            "Your account was created, but we could not send the confirmation email. Please contact Apex Fitness Gym for help.",
-        );
+      setRegistrationEmail(form.email);
+      setRegistrationEmailMessage(result.message);
+      setRegistrationPending(true);
+    } catch (err) {
+      if (err.response?.data?.account_created) {
+        setRegistrationEmail(form.email);
+        setRegistrationEmailMessage(getError(err));
+        setRegistrationPending(true);
         return;
       }
-      const from = location.state?.from;
-      navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
-    } catch (err) {
       setError(getError(err));
     } finally {
       setBusy(false);
@@ -157,18 +215,22 @@ export function RegisterPage() {
         <h2>APEX FITNESS GYM</h2>
         <p>BECOME AN APEX</p>
       </div>
-      {registrationEmailMessage ? (
+      {registrationPending ? (
         <section className="auth-form" aria-labelledby="registration-result-title">
-          <h1 id="registration-result-title">ACCOUNT CREATED.</h1>
-          <p role="alert" className="form-error">{registrationEmailMessage}</p>
-          <p className="muted">
-            You are signed in and can continue using your account.
-          </p>
-          <Link className="btn-primary" to="/">
-            Continue to Apex
-          </Link>
-          <Link className="btn-outline" to="/contact">
-            Contact Us
+          <h1 id="registration-result-title">CHECK YOUR EMAIL.</h1>
+          <p role="status">{registrationEmailMessage}</p>
+          <p className="muted">Verify {registrationEmail} before signing in. The link expires in 24 hours.</p>
+          <button
+            className="btn-outline"
+            type="button"
+            disabled={resendBusy}
+            onClick={resendVerification}
+          >
+            {resendBusy ? "SENDING…" : "RESEND VERIFICATION LINK"}
+          </button>
+          {resendMessage && <p role="status">{resendMessage}</p>}
+          <Link className="btn-primary" to="/login">
+            Continue to Sign In
           </Link>
         </section>
       ) : <form className="auth-form" onSubmit={submit}>
@@ -264,6 +326,55 @@ export function RegisterPage() {
           </Link>
         </p>
       </form>}
+    </main>
+  );
+}
+
+export function VerifyEmailPage() {
+  const location = useLocation();
+  const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+  const [result, setResult] = useState(() => ({
+    token,
+    status: token ? "loading" : "invalid",
+    message: token ? "" : "This verification link is invalid or expired.",
+  }));
+  const currentResult = result.token === token
+    ? result
+    : {
+        status: token ? "loading" : "invalid",
+        message: token ? "" : "This verification link is invalid or expired.",
+      };
+
+  useEffect(() => {
+    let active = true;
+    if (!token) return () => { active = false; };
+
+    window.history.replaceState({}, "", `${location.pathname}${location.search}`);
+    api.post("/auth/verify-email", { token })
+      .then(({ data }) => {
+        if (active) setResult({ token, status: "success", message: data.message });
+      })
+      .catch((err) => {
+        if (active) setResult({ token, status: "error", message: getError(err) });
+      });
+
+    return () => { active = false; };
+  }, [location.pathname, location.search, token]);
+
+  return (
+    <main className="auth-page">
+      <section className="auth-form" aria-labelledby="verify-email-title">
+        <h1 id="verify-email-title">VERIFY YOUR EMAIL.</h1>
+        {currentResult.status === "loading" && <p role="status">Verifying your email…</p>}
+        {currentResult.status === "success" && <p role="status">{currentResult.message}</p>}
+        {currentResult.status === "error" && <Feedback error={currentResult.message} />}
+        {currentResult.status === "invalid" && <Feedback error={currentResult.message} />}
+        {currentResult.status !== "loading" && (
+          <Link className="btn-primary" to="/login">
+            Continue to Sign In
+          </Link>
+        )}
+      </section>
     </main>
   );
 }

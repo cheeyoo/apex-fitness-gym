@@ -89,6 +89,7 @@ async function ensureAuthIndexes() {
   const accounts = await atlasStore.collection("apex_auth_accounts");
   const sessions = await atlasStore.collection("apex_auth_sessions");
   const refreshTokens = await atlasStore.collection("apex_refresh_tokens");
+  const emailVerifications = await atlasStore.collection("apex_email_verifications");
   await Promise.all([
     users.createIndex({ email: 1 }, { unique: true, name: "users_email_unique" }),
     accounts.createIndex(
@@ -104,6 +105,14 @@ async function ensureAuthIndexes() {
       { name: "auth_user_sessions" },
     ),
     refreshTokens.createIndex({ session_id: 1 }, { name: "refresh_session" }),
+    emailVerifications.createIndex(
+      { user_id: 1 },
+      { unique: true, name: "email_verification_user_unique" },
+    ),
+    emailVerifications.createIndex(
+      { expires_at: 1 },
+      { expireAfterSeconds: 0, name: "email_verification_expiry" },
+    ),
   ]);
 }
 

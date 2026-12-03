@@ -1,5 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const crypto = require("node:crypto");
+const { rateLimit } = require("express-rate-limit");
 const atlasStore = require("../utils/atlasStore");
 const requireAuth = require("../middleware/auth");
 const emailService = require("../utils/email");
@@ -21,7 +23,15 @@ const {
 } = require("../utils/authSessions");
 
 const router = express.Router();
+const EMAIL_VERIFICATION_MS = 24 * 60 * 60 * 1000;
 const dummyPasswordHash = bcrypt.hashSync(require("node:crypto").randomBytes(32).toString("base64url"), 12);
+const verificationResendLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many verification requests. Please try again later." },
+});
 
 function authFailure(res, error, fallback) {
   if (error.status) return res.status(error.status).json({ message: error.message });
@@ -59,6 +69,57 @@ async function userWithUsername(database, user, session) {
     { session, projection: { username: 1 } },
   );
   return { ...user, username: account?.username || null };
+}
+
+async function createEmailVerification(database, userId, session) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = Date.now() + EMAIL_VERIFICATION_MS;
+  const verifications = database.collection("apex_email_verifications");
+  await verifications.deleteOne({ user_id: userId }, { session });
+  await verifications.insertOne(
+    {
+      _id: digest(token),
+      token_hash: digest(token),
+      user_id: userId,
+      expires_at_ms: expiresAt,
+      expires_at: new Date(expiresAt),
+      created_at_ms: Date.now(),
+      used_at_ms: null,
+    },
+    { session },
+  );
+  return token;
+}
+
+function emailVerificationUrl(token) {
+  let url;
+  try {
+    url = new URL("/verify-email", process.env.CLIENT_URL);
+  } catch {
+    throw fail("Email verification URL is not configured.", 503);
+  }
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    (process.env.NODE_ENV === "production" && url.protocol !== "https:")
+  ) {
+    throw fail("Email verification URL is not configured.", 503);
+  }
+  url.hash = new URLSearchParams({ token }).toString();
+  return url.toString();
+}
+
+async function sendVerificationEmail(user, token) {
+  const url = emailVerificationUrl(token);
+  const safeName = emailService.escapeHtml(user.full_name);
+  const safeUrl = emailService.escapeHtml(url);
+  await emailService.sendEmail({
+    to: user.email,
+    subject: "Verify your Apex Fitness Gym email",
+    text: `Hi ${user.full_name},\n\nVerify your email address to activate your Apex Fitness Gym account:\n${url}\n\nThis link expires in 24 hours.\n\nApex Fitness Gym`,
+    html: `<p>Hi ${safeName},</p><p>Verify your email address to activate your Apex Fitness Gym account.</p><p><a href="${safeUrl}">Verify your email</a></p><p>This link expires in 24 hours.</p><p>Apex Fitness Gym</p>`,
+    replyTo: process.env.APEX_CONTACT_EMAIL || undefined,
+    idempotencyKey: `apex-email-verification-${user.id}-${digest(token)}`,
+  });
 }
 
 router.post("/register", requireTrustedOrigin, async (req, res) => {
@@ -117,6 +178,7 @@ router.post("/register", requireTrustedOrigin, async (req, res) => {
         phone,
         password_hash: passwordHash,
         role: "member",
+        email_verified: false,
       };
       await users.insertOne(user, { session: txSession });
       if (username) {
@@ -125,43 +187,133 @@ router.post("/register", requireTrustedOrigin, async (req, res) => {
           { session: txSession },
         );
       }
-      return createSession(
-        { database, session: txSession },
-        { ...user, username: username || null },
-      );
+      const verificationToken = await createEmailVerification(database, id, txSession);
+      return {
+        user: { id, full_name: fullName, email },
+        verificationToken,
+      };
     });
 
-    let registrationEmailSent = true;
-    let registrationEmailMessage;
     try {
-      const safeName = emailService.escapeHtml(fullName);
-      const safeEmail = emailService.escapeHtml(email);
-      await emailService.sendEmail({
-        to: email,
-        subject: "Your Apex Fitness Gym account is ready",
-        text: `Hi ${fullName},\n\nThanks for registering with Apex Fitness Gym. Your account has been created and is ready to use.\n\nAccount email: ${email}\n\nWelcome,\nApex Fitness Gym`,
-        html: `<p>Hi ${safeName},</p><p>Thanks for registering with Apex Fitness Gym. Your account has been created and is ready to use.</p><p>Account email: <strong>${safeEmail}</strong></p><p>Welcome,<br />Apex Fitness Gym</p>`,
-        replyTo: process.env.APEX_CONTACT_EMAIL || undefined,
-        idempotencyKey: `apex-registration-${result.user.id}`,
-      });
+      await sendVerificationEmail(result.user, result.verificationToken);
     } catch (error) {
-      registrationEmailSent = false;
-      registrationEmailMessage =
-        "Your account was created and you are signed in, but we could not send the confirmation email. Please contact Apex Fitness Gym for help.";
-      console.error("registration confirmation email", error.message);
+      console.error("registration verification email", error.message);
+      return res.status(502).json({
+        account_created: true,
+        verification_email_sent: false,
+        message: "Your account was created, but we could not send the verification email. Please request a new link.",
+      });
     }
 
-    setRefreshCookie(res, result);
     return res.status(201).json({
-      token: result.token,
-      user: result.user,
-      registration_email_sent: registrationEmailSent,
-      ...(registrationEmailMessage
-        ? { registration_email_message: registrationEmailMessage }
-        : {}),
+      verification_email_sent: true,
+      message: "Account created. Check your email and verify your address before signing in.",
     });
   } catch (error) {
     return authFailure(res, error, "Could not create account.");
+  }
+});
+
+router.post("/resend-verification", requireTrustedOrigin, verificationResendLimit, async (req, res) => {
+  if (typeof req.body.email !== "string") {
+    return res.status(400).json({ message: "Enter the email address used for your account." });
+  }
+  const email = req.body.email.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 150) {
+    return res.status(400).json({ message: "Enter a valid email address." });
+  }
+
+  try {
+    await ensureAuthIndexes();
+    const result = await transaction(async ({ database, session }) => {
+      const user = await database.collection("users").findOne(
+        { email: { $regex: `^${escapeRegex(email)}$`, $options: "i" } },
+        { session },
+      );
+      if (!user || user.email_verified !== false) return null;
+      const verificationToken = await createEmailVerification(
+        database,
+        user.id ?? user._id,
+        session,
+      );
+      return {
+        user: {
+          id: user.id ?? user._id,
+          full_name: user.full_name,
+          email: user.email,
+        },
+        verificationToken,
+      };
+    });
+
+    if (!result) {
+      return res.json({
+        message: "If an unverified account exists for that email, a verification link has been sent.",
+      });
+    }
+
+    try {
+      await sendVerificationEmail(result.user, result.verificationToken);
+    } catch (error) {
+      console.error("resend verification email", error.message);
+      return res.status(502).json({
+        message: "We could not send the verification email. Please try again later.",
+      });
+    }
+    return res.json({
+      message: "If an unverified account exists for that email, a verification link has been sent.",
+    });
+  } catch (error) {
+    return authFailure(res, error, "Could not send a verification email.");
+  }
+});
+
+router.post("/verify-email", requireTrustedOrigin, async (req, res) => {
+  const token = req.body.token;
+  if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    return res.status(400).json({ message: "This verification link is invalid or expired." });
+  }
+
+  try {
+    await ensureAuthIndexes();
+    const verified = await transaction(async ({ database, session }) => {
+      const tokenHash = digest(token);
+      const verifications = database.collection("apex_email_verifications");
+      const verification = await verifications.findOne({ _id: tokenHash }, { session });
+      if (!verification) return false;
+      if (Number(verification.expires_at_ms) <= Date.now()) {
+        await verifications.deleteOne({ _id: tokenHash }, { session });
+        return false;
+      }
+
+      const users = database.collection("users");
+      const user = await users.findOne({ _id: verification.user_id }, { session });
+      if (!user) {
+        await verifications.deleteOne({ _id: tokenHash }, { session });
+        return false;
+      }
+      if (verification.used_at_ms) return user.email_verified === true;
+
+      const updated = await users.updateOne(
+        { _id: verification.user_id },
+        { $set: { email_verified: true, email_verified_at: new Date() } },
+        { session },
+      );
+      if (!updated.matchedCount) return false;
+      await verifications.updateOne(
+        { _id: tokenHash },
+        { $set: { used_at_ms: Date.now() } },
+        { session },
+      );
+      return true;
+    });
+
+    if (!verified) {
+      return res.status(400).json({ message: "This verification link is invalid or expired." });
+    }
+    return res.json({ message: "Email verified. You can now sign in." });
+  } catch (error) {
+    return authFailure(res, error, "Could not verify your email.");
   }
 });
 
@@ -228,6 +380,9 @@ router.post("/login", requireTrustedOrigin, async (req, res) => {
         { _id: lockKey },
         { session },
       );
+      if (user.email_verified === false) {
+        return { error: fail("Verify your email address before signing in.", 403) };
+      }
       return {
         session: await createSession(
           { database, session },
