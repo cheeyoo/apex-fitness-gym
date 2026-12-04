@@ -2,6 +2,7 @@ import PublicDataState from "../components/PublicDataState";
 import { useState } from "react";
 import { PageHeading, ImageSlot, ButtonLink } from "../components/Shared";
 import { usePublic } from "../services/usePublic";
+import { equipmentImage } from "../data/images";
 export default function EquipmentPage() {
   const catalog = usePublic("/equipment");
   const { data } = catalog;
@@ -36,15 +37,12 @@ export default function EquipmentPage() {
       <PublicDataState {...catalog} empty={!shown.length} title="NO EQUIPMENT FOUND" description="Try another category or check back when equipment is added." />
       <div className="three-grid listing-grid">
         {shown.map((e) => {
-          const idx = data.indexOf(e);
           return (
             <article className="listing-card" key={e.id}>
               <ImageSlot
-                src={
-                  e.image_url || `/images/equipment/equipment-${idx + 1}.jpg`
-                }
+                src={equipmentImage(e)}
                 alt={e.name}
-                fallback={`Equipment image ${idx + 1}`}
+                fallback={`${e.name} photo coming soon`}
               />
               <div className="listing-body">
                 <p className="eyebrow">{e.muscle_group}</p>

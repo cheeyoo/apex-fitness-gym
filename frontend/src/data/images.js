@@ -41,6 +41,22 @@ export function coachImage(coach, index = 0) {
   return siteImages.coaches[assetIndex] || "";
 }
 
+// Match fallback photos to equipment identity, never catalog order.
+const equipmentImages = {
+  "smith machine": asset("Rectangle-6.png"),
+  "squat rack": asset("Rectangle-7.png"),
+  "rowing machine": asset("Rectangle-8.png"),
+  kettlebells: asset("Rectangle-9.png"),
+  treadmill: asset("Rectangle-10.png"),
+  "plyometric box": asset("Rectangle-11.png"),
+  dumbbells: "/images/locations/apex-gym.png",
+};
+
+export function equipmentImage(equipment) {
+  if (equipment?.image_url) return equipment.image_url;
+  return equipmentImages[equipment?.name?.trim().toLowerCase()] || "";
+}
+
 export const productImages = {
   "apex whey protein": asset("Rectangle-13.png"),
   "apex shaker": asset("Rectangle-14.png"),
