@@ -6,7 +6,6 @@ A full-stack gym website for membership checkout, digital membership cards, atte
 
 - **Live website:** https://apex-fitness-gym-proj.vercel.app
 - **Source:** https://github.com/cheeyoo/apex-fitness-gym
-- **Presentation:** [8–10 minute demonstration script, with a 5-minute alternative](docs/DEMO_SCRIPT.txt)
 
 ## Features and roles
 
@@ -57,7 +56,6 @@ apex/
     utils/             Sessions, validation, checkout, storage, email
     scripts/           Database initialization, import, and isolated QA
     test/              Backend tests
-  docs/DEMO_SCRIPT.txt Presentation actions and narration
   vercel.json          Frontend/backend services and routing
 ```
 
@@ -207,7 +205,5 @@ The Atlas QA script reads existing collection counts, writes to uniquely named t
 - Email, AI, and uploads depend on their configured providers. Saving a record does not prove an external notification was delivered.
 
 ## Presentation and submission
-
-The [demonstration script](docs/DEMO_SCRIPT.txt) includes narration, on-screen actions, rehearsal preparation, fallback steps, and likely questions. Suggested duration: **8–10 minutes**, or the **5-minute condensed version**. The supplied rubric does not specify a duration.
 
 The [evaluation rubric](https://drive.google.com/file/d/1zzxu9efOXCqdmQaemkmk1NJuknrLEZ7Q/view) covers functionality (25%), UI (15%), responsiveness/accessibility (10%), code organization (15%), data handling (15%), security/error handling (10%), and documentation/demonstration/delivery (10%). Follow the submission form's separate file and sharing requirements once confirmed.

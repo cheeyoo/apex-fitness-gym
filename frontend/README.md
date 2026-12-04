@@ -1,6 +1,6 @@
 # Apex frontend
 
-React/Vite frontend for Apex Fitness Gym. See the [project README](../README.md) for full setup, database requirements, integrations, and deployment, and the [demonstration script](../docs/DEMO_SCRIPT.txt) for the presentation walkthrough.
+React/Vite frontend for Apex Fitness Gym. See the [project README](../README.md) for full setup, database requirements, integrations, and deployment.
 
 From this folder:
 
