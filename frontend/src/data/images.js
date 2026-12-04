@@ -43,6 +43,8 @@ export function coachImage(coach, index = 0) {
 
 // Match fallback photos to equipment identity, never catalog order.
 const equipmentImages = {
+  "chest press machine": "/images/equipment/chest-press.png",
+  "cable machine": "/images/equipment/cable-machine.png",
   "smith machine": asset("Rectangle-6.png"),
   "squat rack": asset("Rectangle-7.png"),
   "rowing machine": asset("Rectangle-8.png"),
