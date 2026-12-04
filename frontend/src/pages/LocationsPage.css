@@ -1,0 +1,23 @@
+.location-highlight__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.location-highlight__details > :is(p, h2) {
+  margin: 0;
+}
+
+.location-highlight__details > h2 {
+  margin: 8px 0;
+  line-height: 1.15;
+}
+
+.location-highlight__details > p > svg {
+  flex-shrink: 0;
+}
+
+.location-highlight__details > .btn-primary {
+  margin-top: 12px;
+}

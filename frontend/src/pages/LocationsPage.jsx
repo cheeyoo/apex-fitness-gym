@@ -7,6 +7,7 @@ import {
   ButtonLink,
 } from "../components/Shared";
 import { usePublic } from "../services/usePublic";
+import "./LocationsPage.css";
 const mapLink = (location) => {
   const branch = location.branch_name || location.name || "";
   const gym = /apex/i.test(branch) ? branch : `Apex Fitness Gym ${branch}`;
@@ -27,7 +28,7 @@ export default function LocationsPage() {
       <PublicDataState {...catalog} empty={!data.length} title="NO LOCATIONS AVAILABLE" description="Contact the gym for current branch information." />
       {selected && (
         <section className="location-highlight apex-panel">
-          <div>
+          <div className="location-highlight__details">
             <p className="eyebrow">MAIN BRANCH</p>
             <p className="muted">Recommended for first-time visitors</p>
             <h2>{selected.branch_name || selected.name}</h2>
