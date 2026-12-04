@@ -6,7 +6,7 @@ import {useAuth} from '../context/useAuth';
 import emblem from '../assets/home/apex-emblem.png';
 import './Navbar.css';
 
-const links=[['Home','/'],['About Us','/about'],['Membership','/membership'],['Coaches','/coaches'],['Shop','/shop'],['Contact Us','/contact']];
+const links=[['Home','/'],['About Us','/about'],['Membership','/membership'],['Coaches','/coaches'],['Equipment','/equipment'],['Find Your Apex','/locations'],['Shop','/shop'],['Contact Us','/contact']];
 const accountLinks=[['Dashboard','/dashboard'],['My Membership','/membership/my'],['View My Card','/membership/card'],['Attendance','/attendance'],['Orders','/orders']];
 
 export default function Navbar(){
@@ -75,7 +75,7 @@ export default function Navbar(){
       event.preventDefault();
       if(accountOpen){
         setPanels(current=>({...current,account:false}));
-        const trigger=window.matchMedia('(max-width: 950px)').matches?mobileAccountToggleRef.current:accountToggleRef.current;
+        const trigger=window.matchMedia('(max-width: 1200px)').matches?mobileAccountToggleRef.current:accountToggleRef.current;
         trigger?.focus();
       }else{
         setPanels({key:null,mobile:false,account:false});

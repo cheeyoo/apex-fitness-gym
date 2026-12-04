@@ -33,7 +33,7 @@
 .apex-navbar__links {
   display: flex;
   position: relative;
-  gap: clamp(20px,3.7vw,54px);
+  gap: clamp(16px,2vw,28px);
   align-items: center; justify-content: center;
   padding-top: 5px;
 }
@@ -123,14 +123,14 @@
 .apex-navbar__mobile-panel { display: none; }
 .apex-navbar :is(a,button):focus-visible { outline: 2px solid #d62d30; outline-offset: 4px; }
 @keyframes apex-nav-enter { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
-@media (max-width: 1150px) {
+@media (max-width: 1350px) {
   .apex-navbar__inner { padding: 0 22px; }
   .apex-navbar__links { gap: 21px; }
   .apex-navbar__link { font-size: 18px; }
   .apex-navbar__brand { font-size: 13px; }
   .apex-navbar__account { width: 118px; gap: 10px; }
 }
-@media (max-width: 950px) {
+@media (max-width: 1200px) {
   .apex-navbar__links,.apex-navbar__account,.apex-navbar__account-wrap { display: none; }
   .apex-navbar__toggle { display: flex; }
   .apex-navbar__inner { height: 88px; }
