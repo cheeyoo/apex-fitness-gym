@@ -7,8 +7,12 @@ import {
   ButtonLink,
 } from "../components/Shared";
 import { usePublic } from "../services/usePublic";
-const mapLink = (l) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address || l.branch_name || l.name)}`;
+const mapLink = (location) => {
+  const branch = location.branch_name || location.name || "";
+  const gym = /apex/i.test(branch) ? branch : `Apex Fitness Gym ${branch}`;
+  const query = [gym.trim(), location.address].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+};
 export default function LocationsPage() {
   const catalog = usePublic("/locations");
   const { data } = catalog;
