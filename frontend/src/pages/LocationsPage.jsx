@@ -57,7 +57,7 @@ export default function LocationsPage() {
             </a>
           </div>
           <ImageSlot
-            src={selected.image_url || "/images/locations/branch-1.jpg"}
+            src="/images/locations/apex-gym.png"
             alt={selected.branch_name || selected.name}
             fallback="Main branch image"
           />
@@ -94,7 +94,7 @@ export default function LocationsPage() {
                 </a>
               </div>
               <ImageSlot
-                src={l.image_url || `/images/locations/branch-${i + 1}.jpg`}
+                src={i === 0 ? "/images/locations/apex-gym.png" : l.image_url || `/images/locations/branch-${i + 1}.jpg`}
                 alt={l.branch_name || l.name}
                 fallback={`Branch image ${i + 1}`}
               />
