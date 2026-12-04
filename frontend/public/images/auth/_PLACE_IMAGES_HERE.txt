@@ -1,1 +1,0 @@
-Export the matching image layers from your Figma file using IMAGE_EXPORT_CHECKLIST.md.

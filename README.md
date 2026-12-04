@@ -46,7 +46,6 @@ apex/
     src/pages/         Visitor, member, and administrator screens
     src/context/       Authentication and cart state
     src/services/      API client and data hooks
-    test/              Frontend logic tests
   backend/
     app.js             Express application and API routing
     demo-app.js        Explicit demo-payment entrypoint used by Vercel
@@ -55,7 +54,6 @@ apex/
     routes/            Authentication, member, staff, catalog, payment APIs
     utils/             Sessions, validation, checkout, storage, email
     scripts/           Database initialization, import, and isolated QA
-    test/              Backend tests
   vercel.json          Frontend/backend services and routing
 ```
 
@@ -166,26 +164,22 @@ Cash memberships wait for staff to use **Confirm cash received**. Shop checkout 
 
 ## Validation
 
-Run in the indicated folders:
+Run in the frontend folder:
 
 ```powershell
-# backend
-npm test
-
 # frontend
-npm test
 npm run lint
 npm run build
 ```
 
-For the opt-in Atlas persistence and simulated-payment integration check:
+To check database connectivity:
 
 ```powershell
 # backend, with a configured Atlas connection
-npm run qa:atlas -- --production
+npm run check:atlas
 ```
 
-The Atlas QA script reads existing collection counts, writes to uniquely named temporary test collections, stubs outbound email/payment providers, checks persistence after reconnecting, and cleans up its test collections. It requires permission to create and drop those temporary collections. It does not prove real email deliverability, camera behavior, accessibility, or every live browser interaction.
+The database check verifies the configured Atlas connection. Development-only test suites and QA helpers are excluded from this source package.
 
 ## Deployment
 

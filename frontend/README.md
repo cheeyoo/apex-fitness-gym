@@ -14,7 +14,6 @@ The development server binds to `127.0.0.1` and proxies `/api` to `http://127.0.
 Validation:
 
 ```powershell
-npm test
 npm run lint
 npm run build
 ```
