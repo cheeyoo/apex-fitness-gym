@@ -123,19 +123,22 @@ export default function AboutPage() {
       <section className="about-facilities about-reveal">
         <SectionTitle
           center
-          sub="Space to lift, move, and build momentum. Imagery is illustrative, not actual Apex facilities."
+          sub="Space to lift, move, and build momentum."
         >
           BUILT FOR YOUR <span className="red">PROGRESS.</span>
         </SectionTitle>
         <div className="three-grid">
-          {[1, 2, 3].map((i) => (
-            <div className="facility-img" key={i}>
+          {[
+            ["apex-gym.png", "Dumbbell racks inside Apex Fitness Gym"],
+            ["image.png", "Training community at Apex Fitness Gym"],
+            ["Screenshot 2026-12-04 201423.png", "Free weights area at Apex Fitness Gym"],
+          ].map(([filename, alt]) => (
+            <div className="facility-img" key={filename}>
               <ImageSlot
-                src={`/images/about/facility-${i}.jpg`}
-                alt={`Illustrative gym facility ${i}`}
-                fallback={`Facility image ${i}`}
+                src={`/images/about/${encodeURIComponent(filename)}`}
+                alt={alt}
+                fallback="Gym photo unavailable"
               />
-              <span>ILLUSTRATIVE</span>
             </div>
           ))}
         </div>
