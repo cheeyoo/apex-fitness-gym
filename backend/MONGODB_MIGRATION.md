@@ -1,40 +1,30 @@
-# MongoDB migration
+# Legacy MySQL-to-MongoDB import
 
-The backend currently runs on MySQL. The migration script copies MySQL tables
-into collections in the database selected by `MONGODB_DB`; it does not switch
-the API to MongoDB. MySQL remains unchanged and is still the live application
-database until the routes and data-access logic are converted separately.
+**The current application runs on MongoDB Atlas.** This guide describes importing an existing legacy MySQL database. MySQL is not required for normal API startup, and importing is not a routine installation step. See the [project README](../README.md) for normal setup.
 
-The importer preserves each row's original fields and primary key as MongoDB's
-`_id`. Composite primary keys are stored as an object in `_id`. Dates, JSON
-values, decimal strings, and binary fields are passed through to the MongoDB
-driver, and foreign-key ID fields remain in the documents. Image URLs and paths
-are copied as references; the image files themselves are not moved.
+## Requirements
 
-## Run
+Configure the source `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`, and target `MONGODB_URI` and `MONGODB_DB` privately in `backend/.env`. Take an appropriate backup of the target before importing. Do not publish credentials or private database exports.
 
-1. Keep the existing MySQL connection settings in the backend `.env`.
-2. Set `MONGODB_URI` and `MONGODB_DB` privately in that same `.env`.
-3. Check connectivity and table counts without writing data:
+Run these from `backend`:
 
-   ```sh
-   npm run check:atlas
-   npm run migrate:mysql-to-mongodb:dry-run
-   ```
+```powershell
+npm run check:atlas
+npm run migrate:mysql-to-mongodb:dry-run
+```
 
-4. If the dry run shows the expected source database and counts, copy and
-   verify the records:
+Inspect the source, import, and target counts. The dry run does not change Atlas records. Only when the source and target are correct, run:
 
-   ```sh
-   npm run migrate:mysql-to-mongodb
-   ```
+```powershell
+npm run migrate:mysql-to-mongodb
+```
 
-The importer aborts if a matching target collection already has documents. It
-copies all tables in one Atlas transaction and verifies the row count in every
-collection. It does not drop collections or alter the MySQL source. Keep a
-separate database backup before migration; do not put Atlas credentials in
-source control or share the connection string.
+## Import behavior
 
-After import, the application still reads and writes MySQL. Do not remove the
-MySQL configuration or assume the Atlas copy is live until the backend API has
-been converted and tested against MongoDB.
+The script preserves source primary keys as MongoDB `_id` values and copies document fields. Image paths/URLs remain references; image files are not uploaded by this script. Ephemeral authentication/session records identified by the importer are excluded.
+
+Source documents are upserted by `_id`: a matching target document is replaced with the source document, while target-only documents are preserved. It does not refuse nonempty target collections. Rerunning can therefore overwrite later changes to documents whose IDs overlap; review the source and target before rerunning.
+
+The importer processes collections with ordered bulk writes, verifies source IDs/counts, and initializes indexes and counters. It is not one all-or-nothing transaction across the entire import; a failure can leave earlier collections imported. Inspect the results and restore/retry deliberately if needed. The MySQL source is not modified.
+
+Normal API reads and writes continue to use Atlas. `npm run migrate` initializes Atlas indexes and counters; it does not import MySQL or seed an empty application catalog.

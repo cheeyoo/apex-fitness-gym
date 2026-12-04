@@ -1,0 +1,338 @@
+APEX FITNESS GYM - FINAL PROJECT DEMONSTRATION
+
+Recommended length: 8-10 minutes, plus questions.
+Rehearsal target: 9 minutes 30 seconds, including clicks and loading time.
+The supplied rubric does not state a time limit. Follow any limit your
+professor gives you. A 5-minute version is included below.
+
+Read only SAY paragraphs aloud. ACTION and EXPECT are presenter cues.
+Use the actual plan names, prices, and results shown on screen.
+Replace the name/team introduction with your own.
+
+Website: https://apex-fitness-gym-proj.vercel.app
+Repository: https://github.com/cheeyoo/apex-fitness-gym
+
+BEFORE THE PRESENTATION
+
+1. Rehearse on the actual laptop, connection, and phone.
+2. Prepare a verified demo member with no active membership or conflicting
+   pending checkout. Rehearsing activation makes that account active, so use
+   another prepared member for the presentation. Do not delete real records.
+3. Prepare an admin session in another browser profile or a private window.
+   Two ordinary tabs share the same login session.
+4. Check that plans, branches, coaches, and an in-stock product load. Use a
+   regular plan for the main demo. Student plans need student proof; explain
+   the requirement without displaying real identification documents.
+5. Check Maya (Demo) and GCash (Demo). Never enter real wallet credentials.
+6. Open the member card on a second device for QR scanning. Use a member who
+   has not checked in today. Manual staff check-in is the camera fallback.
+7. Use only clearly identified demo requests and orders for staff actions.
+   Demo checkout still writes records and shop checkout reserves inventory.
+   Do not modify unrelated members' records during the presentation.
+8. Check SMTP, Gemini, and document storage before showing their live flows.
+   Have a genuine previous verification-email example ready if needed. Hide
+   passwords, tokens, personal inbox contents, and unrelated users' records.
+9. Open the README, repository, member pages, and staff workspace in advance.
+   Close the .env file and disable distracting desktop notifications.
+10. Time one rehearsal. The spoken script is shorter than the total time;
+    the remaining time is for clicks, loading, and showing the result.
+
+0:00-0:45 - INTRODUCTION AND PURPOSE
+
+ACTION: Show the homepage and navigation.
+
+SAY:
+Good day, Professor. We are presenting Apex Fitness Gym, our web application
+for connecting gym members with the services they need. It brings together
+membership registration, plan checkout, digital membership cards, attendance,
+product orders, and requests that gym staff can manage in one place.
+
+We will demonstrate a member's journey first, then show what happens on the
+staff side. This is a class demonstration, so online payments are simulated.
+The account, membership, request, and order records are saved by the backend.
+
+0:45-1:30 - REGISTRATION, VERIFICATION, AND SIGN-IN
+
+ACTION: Open /register. Show required fields and one harmless example of
+required-field validation. Explain verification, then sign in with the
+prepared verified member. Label any previous verification email as a previous
+example rather than claiming it was just sent.
+
+SAY:
+A new member registers an account and verifies their email using a one-time
+link. New unverified accounts cannot sign in until verification is complete.
+The form gives feedback when required information is missing or invalid.
+
+To keep this presentation within the time limit, we prepared a verified demo
+account. After signing in, the member can access their dashboard and personal
+records. Administrator tools are reserved for accounts with the staff role.
+
+EXPECT: The dashboard loads for the correct demonstration member.
+
+1:30-3:15 - MEMBERSHIP AND SIMULATED ONLINE PAYMENT
+
+ACTION: Open /membership and choose a regular plan. Review its current name,
+duration, price, and required details. Choose independent training if the join
+form offers a coach choice; demonstrate coaching separately later.
+Select Maya (Demo) or GCash (Demo). Click REVIEW & CONTINUE, then Confirm
+membership. If necessary, click CONTINUE TO PAYMENT. On the payment page,
+click Simulate payment and confirm the dialog.
+
+SAY:
+The member selects an available plan and reviews the details before submitting.
+For this example, we are using the regular plan shown on screen. Student plans
+have an additional proof-upload requirement.
+
+We will choose the simulated online payment option. It does not contact a real
+wallet or charge money. The customer still has to review and explicitly confirm
+the payment simulation.
+
+[Say the following only after the paid result appears.]
+The checkout is now marked paid, and the membership is active immediately.
+The system has saved this result through the API. With a cash membership,
+activation waits until staff confirm that payment was received at the gym.
+
+ACTION: Open My Membership at /membership/my and refresh once.
+
+SAY:
+After refreshing, the membership remains active. This demonstrates that the
+result is stored in the database and is not just a temporary success message.
+
+EXPECT: The selected plan, active status, and membership dates are visible.
+Do not claim success if the current result is pending or an error is shown.
+
+3:15-4:15 - DIGITAL CARD AND ATTENDANCE
+
+ACTION: Open /membership/card on the member's second device. Switch to the
+administrator at /admin/attendance and scan its current QR.
+If scanning is unavailable, search by the demo member's name or email, select
+the member and location, and record a manual check-in. Return to the member's
+/attendance page and refresh to show the visit.
+
+SAY:
+An active member can open their digital membership card. Its QR code is signed
+and expires after two minutes. Staff can scan it to record a visit. There is
+also a manual lookup for situations where a camera is unavailable.
+
+[After successful check-in and the attendance record appear:]
+The visit is now visible in the member's attendance history. The system checks
+for an active membership and prevents a second attendance record for the same
+member on the same Manila calendar day.
+
+EXPECT: A recorded visit appears. If already checked in, explain the duplicate
+protection instead of pretending a new visit was created.
+
+4:15-5:30 - SHOP, CART, AND PICKUP
+
+ACTION: Open /shop and add an in-stock product. Show a quantity change within
+available stock, then use one item for checkout. Open /cart, fill pickup
+details, select a demo payment, click REVIEW ORDER, then Confirm & Continue
+to Payment. Complete Simulate payment and open /orders.
+Switch to the admin Shop orders section, locate this demo order, and choose
+Ready for pickup. Refresh the member's order view.
+
+SAY:
+Members can browse products, view their details, and manage a shopping cart.
+The backend uses stored prices and checks stock when creating an order.
+Shop orders are paid online and collected from a selected gym branch.
+
+[After payment and staff status changes succeed:]
+This order is paid using the same demonstration flow. Staff can now mark it
+ready for pickup, and the member can see that status in their order history.
+The system separates payment status from fulfillment status because a paid
+order may still be waiting for preparation or collection.
+
+EXPECT: The same order reference is shown to the member and staff. Do not
+mark an unrelated real order ready or collected.
+
+5:30-6:40 - COACHING, PHYSICAL CARDS, AND STAFF MANAGEMENT
+
+ACTION: As the member, open /coaches, view a profile, and select Request This
+Coach. Enter a schedule and goal, then submit REQUEST COACH.
+As admin at /admin, open Coach requests and find the demo request. Approve
+request, then refresh the member's /coach-requests history.
+Briefly show /membership/physical-card and the staff Physical cards section.
+
+SAY:
+Members can review coach profiles and send a request with their preferred
+schedule and training goals. Staff review and update the request, and the
+member can track the result.
+
+This is a coaching request, not an automatic session reservation or coaching
+payment. The gym confirms those arrangements separately.
+
+Active members can also request a physical card. Staff track its progress
+through preparation and pickup or delivery-related statuses. This form does
+not charge a card fee or arrange a courier automatically.
+
+EXPECT: The coach request changes from pending to approved after refresh.
+For the main demo, show the card form without submitting an extra request.
+
+6:40-7:35 - OTHER SERVICES AND RESPONSIVE DESIGN
+
+ACTION: Briefly show Equipment, Locations, Contact, and Become a Coach.
+Show staff Inquiries and Coach applications using prepared demo records.
+If Gemini is working, ask Ask Apex one short question, such as "What membership
+options are available?" Wait for its actual answer.
+Show Shop and Coaches at phone width, including two cards per row. Show that
+navigation and controls remain usable. Press Tab on a form to show focus.
+
+SAY:
+Visitors can find equipment and branch information, send inquiries, and apply
+to become a coach. Contact messages and coach applications are available to
+staff, while email notifications depend on the configured mail service.
+
+The gym assistant uses Gemini with current gym information supplied by our
+backend. It requires a valid key and service availability.
+
+The layout adapts to phone screens. Shop and coach listings use two cards per
+row on phones, and we can still navigate and use the forms. We have included
+labeled controls and feedback, although we are not claiming a formal
+accessibility certification.
+
+7:35-8:45 - IMPLEMENTATION, DATA, AND SECURITY
+
+ACTION: Show the repository README, frontend/src/pages, backend/routes, and
+documented test commands. If showing prepared test output, show its genuine
+result and date. Never display .env or complete private database collections.
+
+SAY:
+The frontend is built with React and Vite. It sends requests to a Node.js and
+Express backend, and MongoDB Atlas stores the application data. We separate
+page components, shared components, API routes, and backend utilities.
+
+Passwords are hashed, authenticated requests are checked by the server, and
+staff operations require administrator privileges. The backend checks record
+ownership, validates inputs, and protects checkout from duplicate processing.
+Repeating the same checkout request does not create a second purchase with
+the same request key.
+
+The repository includes backend and frontend tests and a separate Atlas QA
+script for persistence and simulated payment workflows. The README explains
+how to install dependencies, configure private integrations, run the project,
+and execute those checks. Automated checks support our testing; live visual
+behavior and third-party delivery still need their own verification.
+
+8:45-9:30 - LIMITATIONS AND CLOSING
+
+ACTION: Return to the member dashboard, then show the README's live/source links.
+
+SAY:
+Our demonstration connected the member and staff workflows: choosing a plan,
+confirming a simulated payment, activating a membership, recording attendance,
+ordering a product, and managing a coaching request.
+
+The main demonstration limitation is payment processing: no real money moves.
+Email, AI, and document storage rely on configured external providers, and the
+local setup needs the project's catalog data in Atlas. These requirements are
+documented rather than hidden from the evaluator.
+
+Apex provides one place for members to access gym services and for staff to
+track the requests behind those services. Thank you. We are ready for questions.
+
+5-MINUTE CONDENSED VERSION
+
+0:00-0:30  Homepage, purpose, and simulated-payment disclosure.
+0:30-0:55  Explain registration/verification; use a prepared verified account.
+0:55-2:15  Select plan -> review -> simulate payment -> active membership.
+2:15-3:00  Digital card -> staff check-in -> member attendance record.
+3:00-3:40  Show a prepared DEMO paid order and staff pickup status. Say it was
+           prepared earlier; do not pretend that checkout just happened live.
+3:40-4:10  Coach request history, staff sections, and phone layout.
+4:10-5:00  README, stack, database, security, limitations, and closing.
+
+Use the same narration shortened to its key points. Leave physical cards,
+applications, contact messages, and a live AI answer for Q&A.
+
+OPTIONAL EXTENSIONS IF MORE TIME IS ALLOWED
+
+- Submit a physical card request and show staff processing/ready statuses.
+- Send a clearly labeled demo inquiry and show it in the staff inbox.
+- Demonstrate a coach application using non-sensitive sample documents.
+- With another demo member, show a cash membership remaining pending until
+  staff confirmation. Explain that this represents simulated cash receipt
+  during the presentation; do not claim real cash was collected.
+- Show a duplicate attendance rejection or an unavailable product being
+  prevented from purchase. Avoid deliberately triggering login lockouts.
+- Show renewal with an eligible expired demo membership. Do not alter genuine
+  membership dates to force eligibility.
+
+IF SOMETHING FAILS
+
+Email delayed: Say, "Email delivery is taking longer than expected. We will use
+our already verified demonstration account and show the verification example."
+Saving an account does not prove that an email reached the inbox.
+
+Camera blocked: Use staff manual check-in. QR screenshots can expire, so use
+the current digital card when scanning.
+
+Member already active: Use another prepared member or show the existing
+membership. Do not delete records to bypass policy.
+
+Pending checkout: Open and resume it. If it is an obsolete demo request,
+cancel it through the application before starting a replacement.
+
+Product out of stock: Select another available demo item. Do not change real
+inventory just to make the presentation appear successful.
+
+AI/SMTP/storage unavailable: Identify the unavailable integration, show the
+feedback, and continue with another workflow. Saved records and successful
+external delivery are different outcomes.
+
+Internet interruption: Use a clearly labeled recording from a real rehearsal
+if prepared. Explain it is a recording, not a current live result. Running
+the frontend locally alone does not remove the Atlas/internet requirement.
+
+LIKELY QUESTIONS AND SHORT ANSWERS
+
+Q: Are Maya and GCash payments real?
+A: No. The deployment explicitly simulates them. The backend saves payment
+   and membership/order state, but no wallet is charged.
+
+Q: What activates the membership immediately?
+A: The owning member confirms the demo checkout. The backend processes the
+   simulated payment and activates the membership. Cash needs staff confirmation.
+
+Q: How do you know data is saved?
+A: We refresh and retrieve the record through the API, then show the matching
+   member/staff record. The Atlas QA script also checks persistence after a
+   database reconnection.
+
+Q: Why is check-in a staff action?
+A: Staff validate active membership through the QR or manual lookup. Duplicate
+   visits for the same member and Manila calendar day are rejected.
+
+Q: Can a normal user register as an administrator?
+A: Public registration does not grant that role. A trusted operator provisions
+   staff access, and the backend checks it.
+
+Q: Does approving coaching book and pay for a session?
+A: No. It approves the request for follow-up. Scheduling and fees are separate.
+
+Q: Is the database MySQL or MongoDB?
+A: The current app uses MongoDB Atlas. MySQL files support legacy importing.
+
+Q: Can someone run a fresh Git clone?
+A: After installing dependencies, configuring private environment values, and
+   providing the authorized Atlas database/catalog data. Index setup is included;
+   a complete catalog seed and private credentials are not.
+
+Q: What is required for real payments later?
+A: Change the demo entrypoint, disable simulation, configure merchant keys and
+   webhooks, and test provider sandbox success and failure before production.
+
+Q: Is the assistant specifically trained for the gym?
+A: It is not a custom-trained model. The backend supplies public gym data and
+   policies to Gemini when it answers a question.
+
+RUBRIC COVERAGE
+
+Functionality (25%): membership, attendance, shop, and staff workflows.
+UI (15%): navigation, cards, review screens, and status feedback.
+Responsiveness/accessibility (10%): phone layout, labels, keyboard focus.
+Code organization (15%): frontend pages/components and backend routes/utils.
+Data handling (15%): persistence and matching member/staff records.
+Security/error handling (10%): roles, ownership, validation, duplicate controls.
+Documentation/delivery (10%): README, setup, demo, and source/live links.
+
+These are demonstration checkpoints, not a claimed grade or certification.

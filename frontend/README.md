@@ -1,16 +1,22 @@
-# React + Vite
+# Apex frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React/Vite frontend for Apex Fitness Gym. See the [project README](../README.md) for full setup, database requirements, integrations, and deployment, and the [demonstration script](../docs/DEMO_SCRIPT.txt) for the presentation walkthrough.
 
-Currently, two official plugins are available:
+From this folder:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm ci
+npm run dev
+```
 
-## React Compiler
+The development server binds to `127.0.0.1` and proxies `/api` to `http://127.0.0.1:5000`. Start the backend separately. For the default local and Vercel configuration, no frontend environment file is required. `VITE_API_URL` can override the API base URL for other deployments; never place private provider credentials in a `VITE_` variable.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Validation:
 
-## Expanding the ESLint configuration
+```powershell
+npm test
+npm run lint
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+`npm run preview` previews the built frontend only; it does not start the backend or recreate the development API proxy. Use both development servers for the documented local walkthrough.
